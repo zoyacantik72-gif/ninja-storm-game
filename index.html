@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>NINJA STORM: Ultimate Battle v0.5</title>
+<title>NINJA STORM: Ultimate Battle v0.6</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07101c;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
@@ -39,14 +39,14 @@
   <button class="action" id="dash">DASH</button>
   <button class="action big" id="ulti">ULTIMATE</button>
  </div>
- <div id="footer">NINJA STORM: ULTIMATE BATTLE · 3D PROTOTYPE v0.5</div>
+ <div id="footer">NINJA STORM: ULTIMATE BATTLE · VALLEY ARENA v0.7</div>
 </div>
 <div id="rotate"><div>↻ Putar iPhone ke posisi horizontal<small>Game dirancang untuk dimainkan dalam mode landscape.</small></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const root=document.getElementById('game');
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9bb9cf); scene.fog=new THREE.Fog(0x9bb9cf,24,75);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x829eae); scene.fog=new THREE.Fog(0x829eae,25,68);
 const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,150);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight);
@@ -64,6 +64,75 @@ const floor=new THREE.Mesh(new THREE.CircleGeometry(34,96),groundMat);floor.rota
 const arena=new THREE.Mesh(new THREE.RingGeometry(7.8,8.15,96),mat(0xc1b68d,.9));arena.rotation.x=-Math.PI/2;arena.position.y=.015;scene.add(arena);
 for(let i=0;i<18;i++){const a=i/18*Math.PI*2;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+Math.random()*.5,0),stoneMat);rock.position.set(Math.cos(a)*9,.2,Math.sin(a)*9);rock.scale.y=.6;rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);}
 for(let i=0;i<22;i++){const a=Math.random()*Math.PI*2,r=12+Math.random()*17;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2.6,7),mat(0x59432f));trunk.position.set(Math.cos(a)*r,1.3,Math.sin(a)*r);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5+Math.random(),1),mat(i%2?0x315d45:0x3e704d));crown.position.set(trunk.position.x,3.2,trunk.position.z);crown.castShadow=true;scene.add(crown);}
+
+// VALLEY OF THE END-INSPIRED ORIGINAL ARENA: cliffs, twin stone guardians, waterfall and river.
+const cliffMat=mat(0x59636b,.98), cliffLight=mat(0x778087,.96), mossMat=mat(0x345b42,1);
+const waterMat=new THREE.MeshStandardMaterial({color:0x287f9c,roughness:.22,metalness:.22,transparent:true,opacity:.9});
+const waterfallMat=new THREE.MeshStandardMaterial({color:0x9addeb,roughness:.18,metalness:.12,transparent:true,opacity:.72,side:THREE.DoubleSide});
+const river=new THREE.Mesh(new THREE.PlaneGeometry(5.6,33,18,60),waterMat);
+river.rotation.x=-Math.PI/2;river.position.set(0,.035,-12);river.receiveShadow=true;scene.add(river);
+const riverbed=new THREE.Mesh(new THREE.PlaneGeometry(6.2,34),mat(0x354b50,.9));
+riverbed.rotation.x=-Math.PI/2;riverbed.position.set(0,-.015,-12);scene.add(riverbed);
+
+// Tall canyon walls frame the battlefield.
+for(let side of [-1,1]){
+ const wall=new THREE.Mesh(new THREE.BoxGeometry(5.5,13,39),cliffMat);
+ wall.position.set(side*17,5.8,-7);wall.rotation.z=side*.045;wall.castShadow=true;wall.receiveShadow=true;scene.add(wall);
+ for(let i=0;i<13;i++){
+  const b=new THREE.Mesh(new THREE.DodecahedronGeometry(1.1+Math.random()*1.5,1),i%3===0?cliffLight:cliffMat);
+  b.position.set(side*(13.4+Math.random()*3.3),Math.random()*8-1, -24+Math.random()*34);
+  b.scale.set(.8+Math.random(),1.1+Math.random()*1.8,.8+Math.random());
+  b.rotation.set(Math.random(),Math.random(),Math.random());b.castShadow=true;b.receiveShadow=true;scene.add(b);
+ }
+ for(let i=0;i<6;i++){
+  const ledge=new THREE.Mesh(new THREE.BoxGeometry(2.4+Math.random()*2,.35,2.5+Math.random()*4),mossMat);
+  ledge.position.set(side*(13+Math.random()*2),2+Math.random()*6,-22+i*5);
+  ledge.rotation.z=side*.08;scene.add(ledge);
+ }
+}
+
+// Waterfall cliff and layered falling water sheets.
+const fallsRock=new THREE.Mesh(new THREE.BoxGeometry(13,10,3.5),cliffMat);
+fallsRock.position.set(0,5.0,-27);fallsRock.castShadow=true;fallsRock.receiveShadow=true;scene.add(fallsRock);
+for(let i=0;i<5;i++){
+ const sheet=new THREE.Mesh(new THREE.PlaneGeometry(1.2+Math.random()*1.2,8+Math.random()*2),waterfallMat);
+ sheet.position.set(-4.2+i*2.1,4.2,-25.05);scene.add(sheet);
+}
+const pool=new THREE.Mesh(new THREE.CircleGeometry(5.2,48),waterMat);
+pool.rotation.x=-Math.PI/2;pool.position.set(0,.045,-20.5);scene.add(pool);
+
+// Stone guardian statues, intentionally original silhouettes rather than exact copyrighted sculptures.
+function makeGuardian(x, facing){
+ const g=new THREE.Group();const stone=mat(0x858b8d,.96),shadowStone=mat(0x626d73,.98),crack=mat(0x48565d,1);
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.72,2.3,6,12),stone);body.position.y=2.25;body.scale.set(1.2,1,.78);g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.72,18,16),stone);head.position.set(0,4.15,0);head.scale.set(.88,1.15,.78);g.add(head);
+ const helmet=new THREE.Mesh(new THREE.ConeGeometry(.82,1.25,8),shadowStone);helmet.position.set(0,5.05,-.04);helmet.rotation.x=.12;g.add(helmet);
+ const faceplate=new THREE.Mesh(new THREE.BoxGeometry(.78,.22,.12),crack);faceplate.position.set(0,4.18,.62);g.add(faceplate);
+ for(const s of [-1,1]){
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.28,1.55,5,9),stone);arm.position.set(s*1.15,2.65,0);arm.rotation.z=-s*.2;g.add(arm);
+  const knee=new THREE.Mesh(new THREE.BoxGeometry(.58,.8,.65),shadowStone);knee.position.set(s*.48,.68,0);g.add(knee);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.85,.35,1.1),stone);foot.position.set(s*.5,.18,.22);g.add(foot);
+  const shoulder=new THREE.Mesh(new THREE.DodecahedronGeometry(.62,1),shadowStone);shoulder.position.set(s*.95,3.45,0);g.add(shoulder);
+ }
+ const mantle=new THREE.Mesh(new THREE.ConeGeometry(1.65,2.5,8),shadowStone);mantle.position.set(0,2.0,-.55);mantle.rotation.x=Math.PI;g.add(mantle);
+ g.position.set(x,0,-18.5);g.rotation.y=facing;g.scale.set(1.45,1.45,1.45);
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(g);
+}
+makeGuardian(-7.1,.22);makeGuardian(7.1,-.22);
+
+// Broken stone pillars and boulders near the water's edge.
+for(let i=0;i<12;i++){
+ const side=i%2?1:-1, z=-24+Math.random()*19;
+ const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.45,.72,2+Math.random()*3,7),cliffLight);
+ pillar.position.set(side*(5.1+Math.random()*2),.7,z);pillar.rotation.z=(Math.random()-.5)*.25;pillar.castShadow=true;pillar.receiveShadow=true;scene.add(pillar);
+}
+// Soft mist near the waterfall.
+const mistMat=new THREE.MeshBasicMaterial({color:0xd9f5ff,transparent:true,opacity:.13,depthWrite:false});
+for(let i=0;i<12;i++){
+ const mist=new THREE.Mesh(new THREE.SphereGeometry(1.2+Math.random()*1.8,12,8),mistMat);
+ mist.position.set((Math.random()-.5)*12,.6+Math.random()*2,-19-Math.random()*8);
+ mist.scale.y=.35;scene.add(mist);
+}
 
 function capsule(parent,r,len,material,pos){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,10),material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 function makeNinja(primary,secondary,headbandColor){
@@ -91,7 +160,7 @@ const enemy=makeNinja(0x9c3028,0x431d24,0x692b2b);enemy.position.set(2,0,-1.5);
 const shadowGeo=new THREE.CircleGeometry(.58,24);
 for(const obj of [player,enemy]){const sh=new THREE.Mesh(shadowGeo,new THREE.MeshBasicMaterial({color:0x101820,transparent:true,opacity:.28}));sh.rotation.x=-Math.PI/2;sh.position.y=.015;obj.add(sh);}
 const cameraTarget=new THREE.Vector3();let yaw=0, pitch=.22, distance=8.8;
-let hp=100, ehp=100, moveX=0,moveY=0, attackCooldown=0, enemyCooldown=0, jumpV=0, playerY=0, time=0;
+let hp=100, ehp=100, moveX=0,moveY=0, attackCooldown=0, enemyCooldown=0, jumpV=0, playerY=0, time=0, lastFrame=0;
 const particles=[];
 function burst(pos,color,count=18){for(let i=0;i<count;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.045+Math.random()*.055,7,6),new THREE.MeshBasicMaterial({color,transparent:true}));m.position.copy(pos);scene.add(m);particles.push({m,v:new THREE.Vector3((Math.random()-.5)*.22,Math.random()*.2,(Math.random()-.5)*.22),life:35});}}
 function face(a,b){a.rotation.y=Math.atan2(b.position.x-a.position.x,b.position.z-a.position.z);}
@@ -103,12 +172,39 @@ document.getElementById('attack').addEventListener('pointerdown',e=>{e.preventDe
 document.getElementById('ulti').addEventListener('pointerdown',e=>{e.preventDefault();ultimate()});
 document.getElementById('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
 document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
-const joy=document.getElementById('joystick'),stick=document.getElementById('stick');let joyId=null;
-function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy),max=40;if(len>max){dx=dx/len*max;dy=dy/len*max;}stick.style.transform=`translate(${dx}px,${dy}px)`;moveX=dx/max;moveY=-dy/max;}
-joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
-joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
-function joyEnd(e){if(e.pointerId===joyId){joyId=null;moveX=moveY=0;stick.style.transform='translate(0,0)';}}
-joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+const joy=document.getElementById('joystick'),stick=document.getElementById('stick');
+let joyId=null;
+const JOY_RADIUS=43, JOY_DEADZONE=.13;
+function setJoystick(clientX,clientY){
+ const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=clientX-cx,dy=clientY-cy;
+ const len=Math.hypot(dx,dy);
+ if(len>JOY_RADIUS){dx=dx/len*JOY_RADIUS;dy=dy/len*JOY_RADIUS;}
+ let x=dx/JOY_RADIUS, y=-dy/JOY_RADIUS;
+ const mag=Math.hypot(x,y);
+ if(mag<JOY_DEADZONE){x=0;y=0;}
+ else {const scaled=Math.min(1,(mag-JOY_DEADZONE)/(1-JOY_DEADZONE));x=x/mag*scaled;y=y/mag*scaled;}
+ moveX=x;moveY=y;
+ stick.style.transform=`translate(${dx}px,${dy}px)`;
+}
+joy.addEventListener('contextmenu',e=>e.preventDefault());
+joy.addEventListener('pointerdown',e=>{
+ e.preventDefault(); if(joyId!==null)return;
+ joyId=e.pointerId;
+ try{joy.setPointerCapture(joyId);}catch(_){}
+ setJoystick(e.clientX,e.clientY);
+});
+joy.addEventListener('pointermove',e=>{
+ if(e.pointerId!==joyId)return;
+ e.preventDefault();setJoystick(e.clientX,e.clientY);
+});
+function joyEnd(e){
+ if(e.pointerId!==joyId)return;
+ joyId=null;moveX=0;moveY=0;stick.style.transform='translate(0px,0px)';
+}
+joy.addEventListener('pointerup',joyEnd);
+joy.addEventListener('pointercancel',joyEnd);
+joy.addEventListener('lostpointercapture',joyEnd);
 
 // Drag anywhere outside controls to orbit camera; pinch to zoom.
 let pointers=new Map(),lastX=0,lastY=0;
@@ -124,21 +220,24 @@ renderer.domElement.addEventListener('pointerup',endPointer);renderer.domElement
 
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));}
 addEventListener('resize',resize);
-function animate(){
- requestAnimationFrame(animate);time+=.016;
- if(attackCooldown>0)attackCooldown--;if(enemyCooldown>0)enemyCooldown--;
+function animate(now=0){
+ requestAnimationFrame(animate);
+ const dt=Math.min(.04,(now-lastFrame)/1000||.016);lastFrame=now;time+=dt;
+ if(attackCooldown>0)attackCooldown-=dt*60;if(enemyCooldown>0)enemyCooldown-=dt*60;
  const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new THREE.Vector3(forward.z,0,-forward.x);
- player.position.addScaledVector(forward,moveY*.075);player.position.addScaledVector(right,moveX*.075);
+ const inputLen=Math.hypot(moveX,moveY),scale=inputLen>1?1/inputLen:1;
+ player.position.addScaledVector(forward,moveY*scale*4.5*dt);player.position.addScaledVector(right,moveX*scale*4.5*dt);
  player.position.x=THREE.MathUtils.clamp(player.position.x,-7,7);player.position.z=THREE.MathUtils.clamp(player.position.z,-7,7);
  if(Math.abs(moveX)+Math.abs(moveY)>.08){player.rotation.y=Math.atan2(forward.x,forward.z);player.position.y=playerY+Math.sin(time*13)*.035;}else player.position.y=playerY;
  if(jumpV!==0||playerY>0){playerY+=jumpV;jumpV-=.012;if(playerY<0){playerY=0;jumpV=0;}player.position.y=playerY;}
  const toP=player.position.clone().sub(enemy.position);const dist=toP.length();
- if(dist>1.65){toP.normalize();enemy.position.addScaledVector(toP,.027);face(enemy,player);}
- else if(enemyCooldown<=0){enemyCooldown=70;hp=Math.max(0,hp-5);document.getElementById('playerFill').style.width=hp+'%';burst(player.position.clone().add(new THREE.Vector3(0,1.2,0)),0xff684e,10);}
+ if(dist>1.65){toP.normalize();enemy.position.addScaledVector(toP,1.65*dt);face(enemy,player);}
+ else if(enemyCooldown<=0){enemyCooldown=1.15*60;hp=Math.max(0,hp-5);document.getElementById('playerFill').style.width=hp+'%';burst(player.position.clone().add(new THREE.Vector3(0,1.2,0)),0xff684e,10);}
  for(let i=particles.length-1;i>=0;i--){const q=particles[i];q.m.position.add(q.v);q.v.y-=.004;q.life--;q.m.scale.multiplyScalar(.985);if(q.life<=0){scene.remove(q.m);q.m.geometry.dispose();q.m.material.dispose();particles.splice(i,1);}}
  cameraTarget.set(player.position.x,1.15+playerY*.5,player.position.z);
  const cp=Math.cos(pitch);camera.position.set(cameraTarget.x+Math.sin(yaw)*distance*cp,cameraTarget.y+Math.sin(pitch)*distance+1,cameraTarget.z+Math.cos(yaw)*distance*cp);
  camera.lookAt(cameraTarget);
+ river.position.y=.035+Math.sin(time*1.6)*.012; pool.rotation.z=Math.sin(time*.22)*.015;
  renderer.render(scene,camera);
 }
 animate();
