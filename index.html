@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071225">
+<title>NINJA STORM: Ultimate Battle</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071225;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+#game{display:block;width:100vw;height:100dvh;background:linear-gradient(#101d3a 0%,#172b4c 56%,#111827 57%,#080e1a 100%)}
+.hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;gap:12px;pointer-events:none}
+.panel{width:42%;max-width:340px}.name{font-weight:900;font-size:12px;letter-spacing:1px;margin-bottom:5px}.bar{height:13px;background:#273449;border:1px solid #9fb2ce;border-radius:20px;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#29d5ff,#1c75ff);transition:width .15s}.enemy .fill{background:linear-gradient(90deg,#ffb24a,#ef354f)}
+#status{position:fixed;top:68px;left:0;right:0;text-align:center;font-weight:900;letter-spacing:2px;text-shadow:0 3px 8px #000;font-size:clamp(15px,4vw,25px)}
+.controls{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:end;justify-content:space-between;padding:0 18px;gap:10px}
+.group{display:flex;gap:9px;align-items:center}.btn{border:1px solid #a8c8ff66;color:#fff;background:#152a4ddd;backdrop-filter:blur(8px);border-radius:18px;min-width:62px;height:62px;font-size:20px;font-weight:900;box-shadow:0 6px 18px #0008}.btn:active{transform:scale(.94);background:#2766a8}.action{min-width:74px;height:74px;border-radius:50%;font-size:12px;background:#173d64ee}.ultimate{background:linear-gradient(145deg,#7b2cff,#e32d78);border:2px solid #ffd5f2}
+#hint{position:fixed;left:0;right:0;bottom:112px;text-align:center;font-size:11px;color:#d5e4ffb8;pointer-events:none}
+#menu{position:fixed;inset:0;background:#050b16df;display:flex;align-items:center;justify-content:center;padding:22px}
+.card{max-width:440px;width:100%;padding:25px;border:1px solid #75aaff66;border-radius:24px;background:linear-gradient(145deg,#15294a,#0a1427);text-align:center;box-shadow:0 20px 70px #0009}
+h1{font-size:clamp(25px,7vw,38px);line-height:1.05;margin:0 0 8px;color:#eaf5ff}p{color:#c5d5ed;font-size:14px;line-height:1.5}.start{width:100%;height:52px;border:0;border-radius:14px;background:linear-gradient(90deg,#18a9ef,#7448ff);color:white;font-weight:900;font-size:16px;margin-top:8px}
+.small{font-size:11px;color:#91a8c8}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud">
+ <div class="panel"><div class="name">KAI • PLAYER</div><div class="bar"><div id="php" class="fill"></div></div></div>
+ <div class="panel enemy" style="text-align:right"><div class="name">SHADOW RIVAL</div><div class="bar"><div id="ehp" class="fill"></div></div></div>
+</div>
+<div id="status">NINJA STORM</div>
+<div id="hint">Gerakkan ninja, dekati lawan, lalu serang!</div>
+<div class="controls">
+ <div class="group">
+  <button class="btn" id="left">◀</button><button class="btn" id="right">▶</button>
+ </div>
+ <div class="group">
+  <button class="btn action" id="attack">ATTACK</button>
+  <button class="btn action ultimate" id="ult">ULTIMATE</button>
+ </div>
+</div>
+<div id="menu">
+ <div class="card">
+  <div style="font-size:42px">⚡🥷🔥</div>
+  <h1>NINJA STORM:<br>ULTIMATE BATTLE</h1>
+  <p>Prototype pertarungan ninja original untuk iPhone. Lawan Shadow Rival, isi combo, dan lepaskan Ultimate Burst!</p>
+  <button class="start" id="play">MULAI BERTARUNG</button>
+  <p class="small">Versi 0.1 • Mode offline • Online masih berupa rencana</p>
+ </div>
+</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,started=false,player={x:.28,hp:100,flash:0},enemy={x:.72,hp:100,flash:0};
+let move=0,ultReady=true,enemyTimer=0,attackTimer=0,particles=[],message='FIGHT!';
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function fighter(x,y,color,accent,flip=false,flash=0){
+ ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);
+ if(flash>0){ctx.shadowColor='#fff';ctx.shadowBlur=30}
+ // shadow
+ ctx.fillStyle='#02071388';ctx.beginPath();ctx.ellipse(0,5,30,9,0,0,Math.PI*2);ctx.fill();
+ // legs
+ ctx.strokeStyle=color;ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-9,-28);ctx.lineTo(-15,-3);ctx.moveTo(9,-28);ctx.lineTo(17,-3);ctx.stroke();
+ // torso
+ ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-21,-75,42,52,12);ctx.fill();
+ // scarf
+ ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(12,-65);ctx.lineTo(43,-57);ctx.lineTo(28,-45);ctx.lineTo(13,-53);ctx.fill();
+ // head
+ ctx.fillStyle='#d9a77f';ctx.beginPath();ctx.arc(0,-91,17,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,-97,18,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle=accent;ctx.fillRect(-17,-101,34,7);
+ // eyes
+ ctx.fillStyle='#101827';ctx.fillRect(5,-91,5,3);
+ // arm
+ ctx.strokeStyle=color;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(15,-64);ctx.lineTo(29,-47);ctx.stroke();
+ ctx.restore();
+}
+function burst(x,y,color,n=18){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=1+Math.random()*5;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:35,color})}}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ // distant mountains
+ ctx.fillStyle='#263c61';ctx.beginPath();ctx.moveTo(0,H*.56);ctx.lineTo(W*.16,H*.31);ctx.lineTo(W*.3,H*.55);ctx.lineTo(W*.52,H*.28);ctx.lineTo(W*.75,H*.55);ctx.lineTo(W*.9,H*.35);ctx.lineTo(W,H*.55);ctx.fill();
+ // arena floor
+ let gy=H*.72;let grad=ctx.createLinearGradient(0,gy,0,H);grad.addColorStop(0,'#354b68');grad.addColorStop(1,'#111a2b');ctx.fillStyle=grad;ctx.fillRect(0,gy,W,H-gy);
+ ctx.strokeStyle='#89a9d633';ctx.lineWidth=1;
+ for(let i=0;i<8;i++){let y=gy+(H-gy)*i/8;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ for(let i=-5;i<=5;i++){ctx.beginPath();ctx.moveTo(W/2+i*35,gy);ctx.lineTo(W/2+i*120,H);ctx.stroke()}
+ // fighters
+ let y=H*.73;
+ fighter(player.x*W,y,'#087fbd','#55e7ff',false,player.flash);
+ fighter(enemy.x*W,y,'#9b2944','#ffb14d',true,enemy.flash);
+ // particles
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/35);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill();ctx.globalAlpha=1});
+ ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+ ctx.fillText('KAI',player.x*W,y+24);ctx.fillText('SHADOW',enemy.x*W,y+24);
+}
+function update(){
+ if(started&&player.hp>0&&enemy.hp>0){
+  player.x=Math.max(.08,Math.min(.55,player.x+move*.003));
+  let dist=enemy.x-player.x;
+  if(Math.abs(dist)>.22)enemy.x-=Math.sign(dist)*.0007;
+  enemyTimer++;
+  if(enemyTimer>105&&Math.abs(dist)<.24){player.hp=Math.max(0,player.hp-7);player.flash=8;burst(player.x*W,H*.68,'#ff586f',9);enemyTimer=0;message='RIVAL STRIKE!'}
+  if(player.flash>0)player.flash--;if(enemy.flash>0)enemy.flash--;
+  if(attackTimer>0)attackTimer--;
+ }
+ particles=particles.filter(p=>p.life-->0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.08});
+ document.getElementById('php').style.width=player.hp+'%';document.getElementById('ehp').style.width=enemy.hp+'%';
+ document.getElementById('status').textContent=enemy.hp<=0?'VICTORY!':player.hp<=0?'DEFEAT':message;
+ draw();requestAnimationFrame(update);
+}
+function attack(power,ultimate=false){
+ if(!started||player.hp<=0||enemy.hp<=0)return;
+ if(ultimate&&!ultReady){message='ULTIMATE SUDAH DIPAKAI';return}
+ if(ultimate&&Math.abs(enemy.x-player.x)>.43){message='DEKATI LAWAN!';return}
+ if(!ultimate&&Math.abs(enemy.x-player.x)>.28){message='JANGKAUAN TERLALU JAUH';return}
+ enemy.hp=Math.max(0,enemy.hp-power);enemy.flash=10;burst(enemy.x*W,H*.65,ultimate?'#c77cff':'#58dcff',ultimate?42:14);
+ message=ultimate?'ULTIMATE BURST!':'COMBO HIT!';
+ if(ultimate){ultReady=false;document.getElementById('ult').disabled=true;document.getElementById('ult').style.opacity='.45'}
+}
+function hold(id,val){let el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();move=val});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,e=>{move=0}))}
+hold('left',-1);hold('right',1);
+document.getElementById('attack').onclick=()=>attack(12);
+document.getElementById('ult').onclick=()=>attack(35,true);
+document.getElementById('play').onclick=()=>{document.getElementById('menu').style.display='none';started=true;message='FIGHT!';};
+update();
+</script>
+</body></html>
