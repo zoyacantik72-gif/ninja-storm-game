@@ -1,0 +1,2242 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NINJA STORM — Ultra HD Next-Gen Anime 3D Remaster</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03050a;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;touch-action:none}
+#game{position:fixed;inset:0;z-index:1}
+canvas{display:block}
+
+/* MENU UTAMA SINEMATIK */
+.screen-layer{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,rgba(30,27,75,.82) 0%,rgba(9,13,22,.84) 58%,rgba(2,4,8,.94) 100%);backdrop-filter:blur(6px);z-index:30;text-align:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow-y:auto;pointer-events:auto;touch-action:manipulation;opacity:0;transform:translateY(10px) scale(.985);transition:opacity .22s ease,transform .22s ease}
+.screen-layer.active{display:flex;opacity:1;transform:translateY(0) scale(1)}
+
+.logo{font-size:clamp(30px,7.5vw,60px);font-weight:1000;letter-spacing:.14em;background:linear-gradient(180deg,#fff 18%,#fde047 55%,#ef4444 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 22px rgba(239,68,68,.65))}
+.sub{letter-spacing:.24em;color:#38bdf8;margin:4px 0 12px;font-size:11px;font-weight:800;text-shadow:0 0 14px rgba(56,189,248,.6)}
+.asset-badge{font-size:10px;color:#e2e8f0;background:rgba(15,23,42,.88);border:1px solid rgba(56,189,248,.4);padding:6px 14px;border-radius:999px;margin-bottom:12px;box-shadow:0 4px 16px rgba(0,0,0,.5);max-width:92vw}
+
+.menu-card{width:100%;max-width:520px;background:linear-gradient(180deg,rgba(15,23,42,.82),rgba(7,11,20,.88));border:1px solid rgba(148,163,184,.24);border-radius:18px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.65);display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:440px){.menu-grid{grid-template-columns:1fr}}
+
+button{border:1px solid rgba(255,255,255,.24);color:#fff;background:linear-gradient(135deg,#e11d48,#9f1239);font-weight:900;letter-spacing:.07em;border-radius:12px;padding:11px 14px;box-shadow:0 4px 18px rgba(0,0,0,.55);touch-action:manipulation;cursor:pointer;transition:transform .09s ease,filter .15s ease,box-shadow .18s ease,border-color .18s ease;pointer-events:auto;position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;font-size:11.5px}
+button:hover{filter:brightness(1.12);border-color:rgba(125,211,252,.65);box-shadow:0 6px 22px rgba(56,189,248,.25)}
+button:active{transform:scale(0.95);filter:brightness(1.25)}
+button.primary-cta{grid-column:1 / -1;font-size:14.5px;padding:14px 24px;background:linear-gradient(135deg,#f97316,#e11d48);border-color:#fde047;box-shadow:0 0 26px rgba(249,115,22,.5)}
+button.secondary-btn{background:linear-gradient(135deg,rgba(30,41,59,.95),rgba(15,23,42,.95));border-color:rgba(148,163,184,.35)}
+button.nav-back{background:linear-gradient(135deg,#334155,#1e293b);border-color:#94a3b8}
+button.nav-home{background:linear-gradient(135deg,#0369a1,#1d4ed8);border-color:#7dd3fc}
+
+.option-group{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center;justify-content:center;max-width:680px;pointer-events:auto}
+.option-group span{font-size:10px;color:#cbd5e1;letter-spacing:.1em;font-weight:800;margin-right:4px}
+.opt-btn{background:#1e293b;border-color:#475569;padding:6px 11px;font-size:10px;border-radius:8px;min-height:36px}
+.opt-btn.active{background:#0284c7;border-color:#38bdf8;box-shadow:0 0 14px rgba(56,189,248,.55)}
+
+.char-card{background:rgba(15,23,42,.88);border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.char-card.selected{border-color:#facc15;box-shadow:0 0 16px rgba(250,204,21,.35)}
+.char-name{font-size:12px;font-weight:900;color:#fde047;letter-spacing:.06em}
+.char-role{font-size:10px;color:#38bdf8;font-weight:700}
+.char-desc{font-size:10px;color:#cbd5e1;line-height:1.4}
+
+.nav-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;width:100%}
+
+/* LOADING OVERLAY */
+#loadingScreen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(15,23,42,.96),rgba(3,5,10,.99));z-index:50;padding:24px;text-align:center}
+#loadingScreen.show{display:flex}
+.load-box{width:100%;max-width:420px;background:rgba(15,23,42,.9);border:1px solid rgba(56,189,248,.35);border-radius:16px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.7)}
+.load-bar-wrap{width:100%;height:12px;background:#0f172a;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.15);margin:12px 0}
+.load-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#38bdf8,#facc15);transition:width .18s ease}
+#loadPercent{font-size:22px;font-weight:1000;color:#38bdf8}
+#loadStage{font-size:11px;color:#e2e8f0;margin-top:4px;min-height:18px}
+#loadErrorBox{display:none;margin-top:12px;padding:10px;border-radius:10px;background:rgba(220,38,38,.22);border:1px solid #f87171;color:#fecaca;font-size:11px;text-align:left}
+
+/* HUD PERTARUNGAN */
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:20}
+.topbar{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.panel{width:36%;max-width:280px;background:linear-gradient(180deg,rgba(15,23,42,.9),rgba(9,13,22,.82));border:1px solid rgba(255,255,255,.18);padding:8px 12px;border-radius:14px;backdrop-filter:blur(10px);box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.panel.awakened{border-color:#fbbf24;box-shadow:0 0 24px rgba(251,191,36,.5)}
+.name-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:4px}
+.name{font-size:11px;font-weight:900;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:9px;color:#38bdf8;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.bar{height:8px;background:#0f172a;border-radius:6px;overflow:hidden;margin:3px 0;border:1px solid rgba(255,255,255,.1)}
+.fill{height:100%;width:100%;transition:width .1s ease-out}
+.hp{background:linear-gradient(90deg,#dc2626,#f87171)}
+.ehp{background:linear-gradient(90deg,#7c3aed,#c084fc)}
+.chakra{background:linear-gradient(90deg,#0284c7,#38bdf8)}
+.ult{background:linear-gradient(90deg,#d97706,#facc15)}
+.awk{background:linear-gradient(90deg,#ea580c,#fde047)}
+.ult.ready,.awk.ready{box-shadow:0 0 14px #facc15;animation:pulseUlt 1s infinite alternate}
+@keyframes pulseUlt{from{filter:brightness(1)}to{filter:brightness(1.4)}}
+
+.sys-center{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sys-btns{display:flex;gap:5px;pointer-events:auto;align-items:center;justify-content:center;flex-wrap:wrap}
+.sys-btns button{background:rgba(15,23,42,.88);border-color:rgba(148,163,184,.4);padding:6px 10px;font-size:9.5px;border-radius:9px;backdrop-filter:blur(6px);min-height:34px}
+#mapLabel{font-size:9.5px;color:#bae6fd;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+#fps{font-size:9.5px;color:#94a3b8;font-weight:700;letter-spacing:.08em}
+
+/* COMBO & BANNER */
+#comboBox{position:absolute;left:max(14px,env(safe-area-inset-left));top:30%;opacity:0;transform:translateX(-14px) scale(.9);transition:all .16s ease-out}
+#comboBox.show{opacity:1;transform:translateX(0) scale(1)}
+#comboNum{font-size:34px;font-weight:1000;font-style:italic;color:#facc15;text-shadow:0 3px 0 #b45309,0 0 20px rgba(250,204,21,.7);line-height:1}
+#comboLbl{font-size:10px;font-weight:900;letter-spacing:.2em;color:#fff}
+#banner{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%) scale(.8);font-size:clamp(18px,5vw,32px);font-weight:1000;letter-spacing:.16em;color:#facc15;text-shadow:0 4px 22px rgba(0,0,0,.95),0 0 28px rgba(56,189,248,.8);opacity:0;pointer-events:none;transition:all .22s;white-space:nowrap}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* KONTROL TOUCH */
+#touch{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#stick{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.05) 0%,rgba(56,189,248,.16) 100%);border:2px solid rgba(255,255,255,.32);position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+#knob{width:48px;height:48px;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.92),rgba(148,163,184,.55));border:2px solid #fff;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+
+.actions{display:grid;grid-template-columns:repeat(3,62px);gap:6px;pointer-events:auto}
+.actions button{padding:5px 2px;font-size:8.5px;border-radius:12px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.26);backdrop-filter:blur(6px)}
+.actions button svg{width:17px;height:17px;fill:currentColor}
+#attack{background:linear-gradient(135deg,rgba(225,29,72,.92),rgba(159,18,57,.92));border-color:#fb7185}
+#rasengan{background:linear-gradient(135deg,rgba(2,132,199,.92),rgba(3,105,161,.92));border-color:#38bdf8}
+#chakra{background:linear-gradient(135deg,rgba(14,165,233,.85),rgba(29,78,216,.85));border-color:#7dd3fc}
+#block{background:linear-gradient(135deg,rgba(16,185,129,.85),rgba(4,120,87,.85));border-color:#6ee7b7}
+#awakenBtn{grid-column:span 1;background:linear-gradient(135deg,rgba(234,88,12,.82),rgba(180,83,9,.82));border-color:#fbbf24;opacity:.55;font-size:8px}
+#awakenBtn.ready{opacity:1;background:linear-gradient(135deg,#f97316,#eab308);box-shadow:0 0 20px rgba(251,191,36,.8)}
+#awakenBtn.active-awk{opacity:1;background:linear-gradient(135deg,#ef4444,#f59e0b);box-shadow:0 0 22px rgba(249,115,22,.9)}
+.actions .wide{grid-column:span 2;background:linear-gradient(135deg,#d97706,#b45309);border-color:#fde047;min-height:42px;font-size:9.5px;flex-direction:row;opacity:.55}
+.actions .wide.ready{opacity:1;background:linear-gradient(135deg,#f59e0b,#dc2626);box-shadow:0 0 22px rgba(250,204,21,.7)}
+
+/* OVERLAY PAUSE / GAMEOVER */
+#overlay{display:none;position:fixed;inset:0;background:rgba(3,5,10,.92);backdrop-filter:blur(10px);align-items:center;justify-content:center;flex-direction:column;gap:8px;pointer-events:auto;touch-action:manipulation;z-index:40;padding:16px;text-align:center;overflow-y:auto}
+#overlay.show{display:flex}
+#overlay h2{margin:0 0 4px;letter-spacing:.18em;font-size:24px;color:#f8fafc}
+.vol-panel{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:4px 0;background:rgba(15,23,42,.82);padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14)}
+.vol-panel label{font-size:10px;color:#cbd5e1;display:flex;align-items:center;gap:6px;font-weight:700}
+.vol-panel input[type="range"]{width:74px;accent-color:#38bdf8}
+
+#diagToast{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(127,29,29,.92);border:1px solid #f87171;color:#fecaca;padding:6px 12px;border-radius:8px;font-size:10.5px;z-index:60;display:none;max-width:92vw}
+
+@media(max-height:460px){
+  .topbar{top:max(4px,env(safe-area-inset-top))}
+  .panel{width:34%;padding:5px 8px}
+  .name{font-size:9px}
+  .bar{height:5px;margin:2px 0}
+  .sys-btns button{padding:4px 8px;font-size:8px;min-height:28px}
+  #touch{bottom:max(6px,env(safe-area-inset-bottom))}
+  #stick{width:94px;height:94px}
+  #knob{width:38px;height:38px}
+  .actions{grid-template-columns:repeat(3,52px);gap:4px}
+  .actions button{min-height:34px;font-size:7.5px}
+  .actions .wide{min-height:32px;font-size:8.5px}
+}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="diagToast"></div>
+
+<!-- LOADING SCREEN WITH PROGRESS & ERROR HANDLER -->
+<div id="loadingScreen">
+  <div class="load-box">
+    <div style="font-size:12px;font-weight:900;letter-spacing:.16em;color:#facc15">MEMUAT DUNIA NINJA STORM</div>
+    <div id="loadPercent">0%</div>
+    <div class="load-bar-wrap"><div id="loadBar" class="load-bar-fill"></div></div>
+    <div id="loadStage">Menyiapkan renderer &amp; aset 3D...</div>
+    <div id="loadErrorBox"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button type="button" id="retryLoadBtn" class="nav-home" style="display:none">COBA LAGI</button>
+      <button type="button" id="skipToMenuBtn" class="secondary-btn">KE MENU UTAMA</button>
+    </div>
+  </div>
+</div>
+
+<!-- 1. MAIN MENU -->
+<div id="screen-main" class="screen-layer active">
+  <div class="logo">NINJA STORM</div>
+  <div class="sub">ULTRA HD NEXT-GEN ANIME 3D REMASTER</div>
+  <div class="asset-badge" id="assetStatus">NARUTO &amp; SASUKE 3D • MULTI-LAYER CEL SHADING • DYNAMIC SHADOWS • AUTO DIAGNOSTIC</div>
+
+  <div class="menu-card">
+    <button id="btnPlayGame" class="primary-cta" type="button">▶ PLAY GAME</button>
+    <div class="menu-grid">
+      <button id="btnNavChar" type="button">⚔ CHARACTER</button>
+      <button id="btnNavCollection" class="secondary-btn" type="button">★ CHARACTER COLLECTION</button>
+      <button id="btnNavMode" class="secondary-btn" type="button">⚡ GAME MODE</button>
+      <button id="btnNavSettings" class="secondary-btn" type="button">⚙ SETTINGS</button>
+      <button id="btnNavGraphics" class="secondary-btn" type="button">🖥 GRAPHICS SETTINGS</button>
+      <button id="btnNavSound" class="secondary-btn" type="button">🔊 SOUND SETTINGS</button>
+      <button id="btnNavAbout" class="secondary-btn" type="button" style="grid-column:1 / -1">ℹ ABOUT GAME</button>
+    </div>
+  </div>
+
+  <div class="option-group" id="mapGroup">
+    <span>ARENA:</span>
+    <button type="button" class="opt-btn active" data-map="leaf">HIDDEN LEAF</button>
+    <button type="button" class="opt-btn" data-map="valley">VALLEY OF END</button>
+    <button type="button" class="opt-btn" data-map="forest">NINJA FOREST</button>
+    <button type="button" class="opt-btn" data-map="mountain">MOUNTAIN</button>
+    <button type="button" class="opt-btn" data-map="ruins">ANCIENT RUINS</button>
+  </div>
+
+  <small style="max-width:560px;color:#cbd5e1;margin-top:10px;line-height:1.5;font-size:10.5px">
+    Stick Kiri / WASD: Gerak • Geser Layar: Kamera 360° • J: Attack • K / Spasi (Tahan): Jump / Chakra • L: Dash • U: Rasengan • I: Ultimate • O: Awaken
+  </small>
+</div>
+
+<!-- 2. CHARACTER SELECT -->
+<div id="screen-character" class="screen-layer">
+  <div class="logo" style="font-size:clamp(24px,5vw,38px)">CHARACTER</div>
+  <div class="sub">PILIH SHINOBI ANDALANMU</div>
+  <div class="menu-card">
+    <div class="menu-grid">
+      <div class="char-card selected" id="charCardNaruto">
+        <div class="char-name">NARUTO UZUMAKI</div>
+        <div class="char-role">JINCHURIKI NINE-TAILS</div>
+        <div class="char-desc">Kecepatan tinggi, Rasengan berputar, dan Mode Awakening Jubah Chakra Oranye.</div>
+        <button type="button" id="pickNarutoBtn" class="opt-btn active" style="margin-top:4px">PILIH NARUTO</button>
+      </div>
+      <div class="char-card" id="charCardSasuke">
+        <div class="char-name">SASUKE UCHIHA</div>
+        <div class="char-role">SHARINGAN AVENGER</div>
+        <div class="char-desc">Serangan presisi tinggi, chakra ungu/petir, dan mode Awakening Susanoo/Curse Aura.</div>
+        <button type="button" id="pickSasukeBtn" class="opt-btn" style="margin-top:4px">PILIH SASUKE</button>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button type="button" class="nav-back btn-back">← BACK</button>
+      <button type="button" class="nav-home btn-home">⌂ HOME</button>
+      <button type="button" id="charPlayNow" class="primary-cta" style="grid-column:auto">MULAI BERTARUNG</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. CHARACTER COLLECTION -->
+<div id="screen-collection" class="screen-layer">
+  <div class="logo" style="font-size:clamp(24px,5vw,38px)">CHARACTER COLLECTION</div>
+  <div class="sub">ARSIP SHINOBI &amp; STATUS AWAKENING</div>
+  <div class="menu-card">
+    <div class="char-card selected">
+      <div class="char-name">★ NARUTO UZUMAKI — NINE-TAILS CHAKRA MODE</div>
+      <div class="char-role">STATUS: UNLOCKED • RANK S</div>
+      <div class="char-desc">Jutsu: Combo Taijutsu, Rasengan Storm, Rasenshuriken Ultimate, Nine-Tails Awaken.</div>
+    </div>
+    <div class="char-card selected">
+      <div class="char-name">★ SASUKE UCHIHA — SHARINGAN &amp; CHIDORI EDGE</div>
+      <div class="char-role">STATUS: UNLOCKED • RANK S</div>
+      <div class="char-desc">Jutsu: Combo Taijutsu, Lightning/Chakra Orb, Chidori/Storm Finisher, Cursed Awaken.</div>
+    </div>
+    <div class="nav-bar">
+      <button type="button" class="nav-back btn-back">← BACK</button>
+      <button type="button" class="nav-home btn-home">⌂ HOME</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. GAME MODE -->
+<div id="screen-mode" class="screen-layer">
+  <div class="logo" style="font-size:clamp(24px,5vw,38px)">GAME MODE</div>
+  <div class="sub">ATUR GAYA BERTARUNG &amp; CUACA ARENA</div>
+  <div class="menu-card">
+    <div class="option-group" id="modeDiffGroup">
+      <span>AI LEVEL:</span>
+      <button type="button" class="opt-btn" data-ai="chill">SANTAI</button>
+      <button type="button" class="opt-btn active" data-ai="normal">NORMAL</button>
+      <button type="button" class="opt-btn" data-ai="hard">SHINOBI ELITE</button>
+    </div>
+    <div class="option-group" id="moodGroup">
+      <span>CAHAYA:</span>
+      <button type="button" class="opt-btn active" data-mood="day">SIANG CERAH</button>
+      <button type="button" class="opt-btn" data-mood="sunset">SENJA SINEMATIK</button>
+      <button type="button" class="opt-btn" data-mood="mist">KABUT HUTAN</button>
+    </div>
+    <div class="option-group" id="weatherGroup">
+      <span>CUACA:</span>
+      <button type="button" class="opt-btn active" data-weather="breeze">ANGIN DAUN</button>
+      <button type="button" class="opt-btn" data-weather="rain">HUJAN RINGAN</button>
+      <button type="button" class="opt-btn" data-weather="ember">BARA CHAKRA</button>
+    </div>
+    <div class="nav-bar">
+      <button type="button" class="nav-back btn-back">← BACK</button>
+      <button type="button" class="nav-home btn-home">⌂ HOME</button>
+    </div>
+  </div>
+</div>
+
+<!-- 5. SETTINGS -->
+<div id="screen-settings" class="screen-layer">
+  <div class="logo" style="font-size:clamp(24px,5vw,38px)">SETTINGS</div>
+  <div class="sub">PENGATURAN SISTEM &amp; KAMERA</div>
+  <div class="menu-card">
+    <div class="menu-grid">
+      <button type="button" id="toggleDramaticMenuBtn" class="opt-btn active">CINEMATIC ULTRA: ON</button>
+      <button type="button" id="toggleLockDefaultBtn" class="opt-btn active">AUTO LOCK CAMERA: ON</button>
+      <button type="button" id="openGraphicsFromSettings" class="secondary-btn">🖥 GRAPHICS SETTINGS</button>
+      <button type="button" id="openSoundFromSettings" class="secondary-btn">🔊 SOUND SETTINGS</button>
+    </div>
+    <div class="nav-bar">
+      <button type="button" class="nav-back btn-back">← BACK</button>
+      <button type="button" class="nav-home btn-home">⌂ HOME</button>
+    </div>
+  </div>
+</div>
+
+<!-- 6. GRAPHICS SETTINGS -->
+<div id="screen-graphics" class="screen-layer">
+  <div class="logo" style="font-size:clamp(24px,5vw,38px)">GRAPHICS SETTINGS</div>
+  <div class="sub">KUALITAS RENDER &amp; RESOLUSI ADAPTIF</div>
+  <div class="menu-card">
+    <div class="option-group" id="qualGroup">
+      <span>GRAFIK:</span>
+      <button type="button" class="opt-btn" data-q="low">LOW</button>
+      <button type="button" class="opt-btn" data-q="med">MEDIUM</button>
+      <button type="button" class="opt-btn active" data-q="high">HIGH</button>
+      <button type="button" class="opt-btn" data-q="ultra">ULTRA</button>
+      <button type="button" class="opt-btn" data-q="ultrahd">ULTRA HD</button>
+    </div>
+    <div id="graphicsInfo" style="font-size:10.5px;color:#94a3b8;margin-top:4px">DPR adaptif &amp; bayangan dinamis aktif.</div>
+    <div class="nav-bar">
+      <button type="button" class="nav-back btn-back">← BACK</button>
+      <button type="button" class="nav-home btn-home">⌂ HOME</button>
+    </div>
+  </div>
+</div>
+
+<!-- 7. SOUND SETTINGS -->
+<div id="screen-sound" class="screen-layer">
+  <div class="logo" style="font-size:clamp(24px,5vw,38px)">SOUND SETTINGS</div>
+  <div class="sub">MIXER AUDIO BGM &amp; EFEK JUTSU</div>
+  <div class="menu-card">
+    <div class="vol-panel">
+      <label>MASTER <input type="range" id="menuVolMaster" min="0" max="1" step="0.02" value="0.85"></label>
+      <label>MUSIC <input type="range" id="menuVolMusic" min="0" max="1" step="0.02" value="0.45"></label>
+      <label>SFX <input type="range" id="menuVolSfx" min="0" max="1" step="0.02" value="0.9"></label>
+    </div>
+    <button type="button" id="menuMuteBtn" class="opt-btn active">AUDIO: ON</button>
+    <div class="nav-bar">
+      <button type="button" class="nav-back btn-back">← BACK</button>
+      <button type="button" class="nav-home btn-home">⌂ HOME</button>
+    </div>
+  </div>
+</div>
+
+<!-- 8. ABOUT GAME -->
+<div id="screen-about" class="screen-layer">
+  <div class="logo" style="font-size:clamp(24px,5vw,38px)">ABOUT GAME</div>
+  <div class="sub">NINJA STORM 3D REMASTER</div>
+  <div class="menu-card" style="text-align:left">
+    <div class="char-desc" style="font-size:11px;line-height:1.6">
+      <strong style="color:#fde047">NINJA STORM 3D</strong> adalah game aksi pertarungan arena 3D berbasis WebGL / Three.js yang dioptimalkan untuk browser desktop maupun layar sentuh HP.<br><br>
+      • <strong>Fitur Utama:</strong> Pertarungan real-time, Combo Taijutsu, Rasengan/Skill, Ultimate Jutsu, Mode Awakening, Lock-on kamera, serta pengaturan Arena, Cahaya, Cuaca, dan Kualitas Grafik.<br>
+      • <strong>Auto Error Detection:</strong> Memantau runtime JS, WebGL, dan status aset agar tidak macet tanpa informasi.
+    </div>
+    <div class="nav-bar">
+      <button type="button" class="nav-back btn-back">← BACK</button>
+      <button type="button" class="nav-home btn-home">⌂ HOME</button>
+    </div>
+  </div>
+</div>
+
+<!-- HUD PERTARUNGAN -->
+<div id="hud">
+  <div class="topbar">
+    <div class="panel" id="pPanel">
+      <div class="name-row">
+        <span class="name" id="pNameLbl">NARUTO UZUMAKI</span>
+        <span class="tag" id="pstate">READY</span>
+      </div>
+      <div class="bar"><div id="php" class="fill hp"></div></div>
+      <div class="bar"><div id="pc" class="fill chakra"></div></div>
+      <div class="bar"><div id="pa" class="fill awk"></div></div>
+      <div class="bar"><div id="pu" class="fill ult"></div></div>
+    </div>
+
+    <div class="sys-center">
+      <div class="sys-btns">
+        <button type="button" id="lock">LOCK: ON</button>
+        <button type="button" id="pause">PAUSE</button>
+      </div>
+      <div id="mapLabel">HIDDEN LEAF VILLAGE</div>
+      <div id="fps">60 FPS</div>
+    </div>
+
+    <div class="panel" id="ePanel">
+      <div class="name-row">
+        <span class="tag" id="estate" style="color:#c084fc">SHARINGAN</span>
+        <span class="name" id="eNameLbl">SASUKE UCHIHA</span>
+      </div>
+      <div class="bar"><div id="ehp" class="fill ehp"></div></div>
+      <div class="bar"><div id="ec" class="fill chakra" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <div id="comboBox">
+    <div id="comboNum">2 HIT</div>
+    <div id="comboLbl">NINJA COMBO</div>
+  </div>
+  <div id="banner">RASENSHURIKEN!</div>
+
+  <div id="touch">
+    <div id="stick"><div id="knob"></div></div>
+    <div class="actions">
+      <button type="button" id="jump">
+        <svg viewBox="0 0 24 24"><path d="M12 2L4 10h5v10h6V10h5L12 2z"/></svg>
+        JUMP
+      </button>
+      <button type="button" id="dash">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        DASH
+      </button>
+      <button type="button" id="block">
+        <svg viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+        BLOCK
+      </button>
+      <button type="button" id="attack">
+        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-1.1-.9-2-2-2h-1V3c0-.55-.45-1-1-1s-1 .45-1 1v1h-2V3c0-.55-.45-1-1-1s-1 .45-1 1v1H7c-1.1 0-2 .9-2 2v5c0 2.97 2.16 5.43 5 5.91V21h4v-4.09c2.84-.48 5-2.94 5-5.91V9c0-.55-.45-1-1-1z"/></svg>
+        ATTACK
+      </button>
+      <button type="button" id="rasengan">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 16a6 6 0 1 1 6-6 6 6 0 0 1-6 6zm0-9a3 3 0 1 0 3 3 3 3 0 0 0-3-3z"/></svg>
+        RASENGAN
+      </button>
+      <button type="button" id="chakra">
+        <svg viewBox="0 0 24 24"><path d="M12 2C7 7 5 10.5 5 14a7 7 0 0 0 14 0c0-3.5-2-7-7-12zm0 16a3 3 0 0 1-3-3c0-1.5 1-3.2 3-5.5 2 2.3 3 4 3 5.5a3 3 0 0 1-3 3z"/></svg>
+        CHAKRA
+      </button>
+      <button type="button" id="awakenBtn">AWAKEN</button>
+      <button type="button" id="ultimate" class="wide">
+        <svg viewBox="0 0 24 24" style="margin-right:6px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        ULTIMATE JUTSU
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE / GAME OVER OVERLAY -->
+<div id="overlay">
+  <h2 id="ovtitle">PAUSED</h2>
+  <div style="font-size:10.5px;color:#94a3b8;letter-spacing:.12em">ARENA &amp; GRAFIK</div>
+  <div class="option-group" id="ovMapGroup">
+    <button type="button" class="opt-btn active" data-map="leaf">LEAF</button>
+    <button type="button" class="opt-btn" data-map="valley">VALLEY</button>
+    <button type="button" class="opt-btn" data-map="forest">FOREST</button>
+    <button type="button" class="opt-btn" data-map="mountain">MOUNTAIN</button>
+    <button type="button" class="opt-btn" data-map="ruins">RUINS</button>
+  </div>
+  <div class="option-group" id="ovQualGroup">
+    <button type="button" class="opt-btn" data-q="low">LOW</button>
+    <button type="button" class="opt-btn" data-q="med">MEDIUM</button>
+    <button type="button" class="opt-btn active" data-q="high">HIGH</button>
+    <button type="button" class="opt-btn" data-q="ultra">ULTRA</button>
+    <button type="button" class="opt-btn" data-q="ultrahd">ULTRA HD</button>
+  </div>
+  <div class="vol-panel">
+    <label>MASTER <input type="range" id="volMaster" min="0" max="1" step="0.02" value="0.85"></label>
+    <label>MUSIC <input type="range" id="volMusic" min="0" max="1" step="0.02" value="0.45"></label>
+    <label>SFX <input type="range" id="volSfx" min="0" max="1" step="0.02" value="0.9"></label>
+  </div>
+  <div class="option-group" id="audioGroup">
+    <button type="button" id="muteBtn" class="opt-btn active" style="padding:7px 14px">AUDIO: ON</button>
+    <button type="button" id="dramaticBtn" class="opt-btn active" style="padding:7px 14px">CINEMATIC ULTRA: ON</button>
+  </div>
+  <button type="button" id="resume" style="width:200px">LANJUTKAN</button>
+  <button type="button" id="restartRound" style="width:200px;background:linear-gradient(135deg,#0284c7,#1d4ed8);border-color:#38bdf8">ULANGI RONDE</button>
+  <button type="button" id="back" class="nav-home" style="width:200px">MENU UTAMA</button>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+const $ = id => document.getElementById(id);
+
+// ==========================================
+// AUTO ERROR DETECTION SYSTEM
+// ==========================================
+let diagTimer = null;
+function reportError(category, detail) {
+  const msg = `[${category}] ${detail}`;
+  console.error('NINJA STORM ERROR:', msg);
+  const toast = $('diagToast');
+  if (toast) {
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    clearTimeout(diagTimer);
+    diagTimer = setTimeout(() => { toast.style.display = 'none'; }, 5200);
+  }
+  const loadErr = $('loadErrorBox');
+  const retryBtn = $('retryLoadBtn');
+  if (loadErr && $('loadingScreen')?.classList.contains('show')) {
+    loadErr.style.display = 'block';
+    loadErr.textContent = msg;
+    if (retryBtn) retryBtn.style.display = 'inline-flex';
+  }
+}
+
+window.addEventListener('error', (ev) => {
+  reportError('JS RUNTIME', ev.message || 'Terjadi kesalahan runtime tidak terduga.');
+});
+window.addEventListener('unhandledrejection', (ev) => {
+  const reason = ev.reason?.message || String(ev.reason || 'Promise gagal');
+  reportError('ASYNC / ASSET', reason);
+});
+
+// ==========================================
+// 1. KONFIGURASI DUNIA & GROUND COLLISION
+// ==========================================
+const WORLD = {
+  arenaRadius: 21.0,
+  arenaTopY: 0.0,
+  outerTerrainRadius: 95.0,
+  gravity: 28.0,
+  characterRadius: 0.52,
+  camBaseDist: 4.55,
+  camMinDist: 2.35,
+  camMaxDist: 6.4,
+  camShoulderOffsetY: 1.48,
+  camTargetHeight: 1.22
+};
+
+function getGroundHeightAt(x, z) {
+  const dist = Math.hypot(x, z);
+  if (dist <= WORLD.arenaRadius + 0.8) {
+    return WORLD.arenaTopY;
+  }
+  const blend = Math.min(1, (dist - (WORLD.arenaRadius + 0.8)) / 8.5);
+  const hill =
+    Math.sin(x * 0.12) * Math.cos(z * 0.12) * 1.4 +
+    Math.max(0, (dist - 27.0) * 0.34);
+  return WORLD.arenaTopY + blend * hill;
+}
+
+let renderer, scene, camera, sunLight, rimLight, hemiLight;
+let skyDomeMesh = null, volumetricGodRays = [];
+let started = false, paused = false, locked = true, roundEnded = false;
+let autoLockDefault = true;
+let selectedChar = 'naruto'; // 'naruto' | 'sasuke'
+let aiDifficulty = 'normal'; // 'chill' | 'normal' | 'hard'
+let quality = 'high', currentMap = 'leaf', currentMood = 'day', currentWeather = 'breeze';
+let dramaticFinishEnabled = true, hitStopTimer = 0;
+
+let hp = 100, ehp = 100, chakra = 100, echakra = 100, ult = 0, awkMeter = 0;
+let isAwakened = false, awkDuration = 0;
+let enemyAwakened = false, enemyAwkTimer = 0;
+let comboCount = 0, comboTimer = 0, comboStep = 0;
+let isCharging = false, isBlocking = false;
+let shakeTime = 0, shakeIntensity = 0;
+
+let pVelY = 0, pGrounded = true, pAttackAnim = 0, pLandingSquash = 0;
+let eVelY = 0, eGrounded = true, eAttackAnim = 0, eLandingSquash = 0;
+let pStepAccum = 0, pTurnLean = 0;
+let aiTimer = 0, aiAction = 'idle', aiMoveDir = new THREE.Vector3();
+
+let move = { x: 0, y: 0 };
+let camYaw = 0, camPitch = 0.24, camDist = WORLD.camBaseDist;
+let stickPointerId = null, lookPointerId = null, lastLookPos = { x: 0, y: 0 };
+const smoothCamPos = new THREE.Vector3(0, 2.8, 5.2);
+const smoothLookAt = new THREE.Vector3(0, 1.22, 0);
+const keys = {};
+
+let arenaGroup = null;
+let environmentObstacles = [];
+let playerRig = null, enemyRig = null;
+let playerGroup = null, enemyGroup = null;
+let playerContactShadow = null, enemyContactShadow = null;
+let playerAuraMesh = null, enemyAuraMesh = null, playerShieldMesh = null;
+let projectiles = [];
+let shockwaves = [];
+let weatherParticles = null, sunDustParticles = null;
+let swayingTrees = [];
+let swayingGrass = [];
+let floatingClouds = [];
+let animTime = 0, frames = 0, lastFpsTime = performance.now();
+let lastActionLock = 0;
+
+const MAP_META = {
+  leaf:     { name: 'HIDDEN LEAF VILLAGE',  skyTop: 0x1d4ed8, skyMid: 0x38bdf8, skyHor: 0xbae6fd, fogColor: 0x60a5fa, fogDensity: 0.0042, groundHex: '#3f7a49', stoneHex: '#64748b' },
+  valley:   { name: 'VALLEY OF THE END',    skyTop: 0x1e3a8a, skyMid: 0x0284c7, skyHor: 0x7dd3fc, fogColor: 0x38bdf8, fogDensity: 0.0048, groundHex: '#435870', stoneHex: '#475569' },
+  forest:   { name: 'NINJA FOREST',         skyTop: 0x064e3b, skyMid: 0x10b981, skyHor: 0xa7f3d0, fogColor: 0x34d399, fogDensity: 0.0065, groundHex: '#285c3b', stoneHex: '#4b5563' },
+  mountain: { name: 'MOUNTAIN BATTLEFIELD', skyTop: 0x312e81, skyMid: 0x6366f1, skyHor: 0xc7d2fe, fogColor: 0x818cf8, fogDensity: 0.0046, groundHex: '#56667c', stoneHex: '#64748b' },
+  ruins:    { name: 'ANCIENT RUINS',        skyTop: 0x3b0764, skyMid: 0x7e22ce, skyHor: 0xe9d5ff, fogColor: 0xa855f7, fogDensity: 0.0052, groundHex: '#4c426e', stoneHex: '#57534e' }
+};
+
+const MOOD_PRESETS = {
+  day:    { sunCol: 0xfff8e7, sunInt: 3.35, hemiSky: 0xe0f2fe, hemiGround: 0x3b5249, rimCol: 0x7dd3fc, exposure: 1.18, godRayOp: 0.14 },
+  sunset: { sunCol: 0xff8c42, sunInt: 3.75, hemiSky: 0xfdba74, hemiGround: 0x3b1d36, rimCol: 0xf472b6, exposure: 1.25, godRayOp: 0.22 },
+  mist:   { sunCol: 0xd9f9ff, sunInt: 2.75, hemiSky: 0xa7f3d0, hemiGround: 0x1e3f35, rimCol: 0x38bdf8, exposure: 1.14, godRayOp: 0.18 }
+};
+
+const QUAL_PRESETS = {
+  low:     { maxDpr: 1.0,  shadows: false, shadowMapSize: 512,  particleCount: 140, dustCount: 30,  treeCount: 12, grassCount: 30,  farDist: 160, godRays: false },
+  med:     { maxDpr: 1.5,  shadows: true,  shadowMapSize: 1024, particleCount: 320, dustCount: 70,  treeCount: 20, grassCount: 60,  farDist: 200, godRays: true },
+  high:    { maxDpr: 2.0,  shadows: true,  shadowMapSize: 2048, particleCount: 540, dustCount: 120, treeCount: 30, grassCount: 100, farDist: 240, godRays: true },
+  ultra:   { maxDpr: 2.25, shadows: true,  shadowMapSize: 3072, particleCount: 780, dustCount: 180, treeCount: 38, grassCount: 140, farDist: 280, godRays: true },
+  ultrahd: { maxDpr: 2.5,  shadows: true,  shadowMapSize: 4096, particleCount: 1050,dustCount: 250, treeCount: 46, grassCount: 190, farDist: 320, godRays: true }
+};
+
+// ==========================================
+// 2. AUDIO SYSTEM
+// ==========================================
+class AudioSystem {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.musicGain = null;
+    this.sfxGain = null;
+    this.masterVol = 0.85;
+    this.musicVol = 0.45;
+    this.sfxVol = 0.9;
+    this.muted = false;
+    this.bgmTimer = null;
+    this.bgmStep = 0;
+    this.currentBgmMode = 'none';
+  }
+
+  unlock() {
+    try {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.musicGain = this.ctx.createGain();
+        this.sfxGain = this.ctx.createGain();
+        this.musicGain.connect(this.masterGain);
+        this.sfxGain.connect(this.masterGain);
+        this.masterGain.connect(this.ctx.destination);
+        this.applyVolumes();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      if (this.currentBgmMode !== 'none' && !this.bgmTimer) {
+        this.startBgm(this.currentBgmMode);
+      }
+    } catch (e) {
+      reportError('AUDIO', e.message || 'Gagal menginisialisasi AudioContext.');
+    }
+  }
+
+  applyVolumes() {
+    if (!this.ctx || !this.masterGain || !this.musicGain || !this.sfxGain) return;
+    const now = this.ctx.currentTime;
+    const m = this.muted ? 0 : this.masterVol;
+    this.masterGain.gain.setTargetAtTime(m, now, 0.02);
+    this.musicGain.gain.setTargetAtTime(this.musicVol, now, 0.03);
+    this.sfxGain.gain.setTargetAtTime(this.sfxVol, now, 0.02);
+  }
+
+  setMuted(flag) {
+    this.muted = !!flag;
+    this.applyVolumes();
+  }
+
+  setVolumes({ master, music, sfx }) {
+    if (typeof master === 'number') this.masterVol = master;
+    if (typeof music === 'number') this.musicVol = music;
+    if (typeof sfx === 'number') this.sfxVol = sfx;
+    this.applyVolumes();
+  }
+
+  startBgm(mode) {
+    this.currentBgmMode = mode;
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+    this.bgmStep = 0;
+    const tempoMs = mode === 'battle' ? 210 : 390;
+    const menuNotes = [220, 261.63, 293.66, 329.63, 293.66, 261.63, 246.94, 196];
+    const battleNotes = [146.83, 146.83, 174.61, 196.0, 220.0, 196.0, 174.61, 130.81];
+
+    this.bgmTimer = setInterval(() => {
+      if (this.muted || paused || !this.ctx || this.ctx.state !== 'running') return;
+      const notes = mode === 'battle' ? battleNotes : menuNotes;
+      const freq = notes[this.bgmStep % notes.length];
+      this.bgmStep++;
+      this._playTone({
+        type: mode === 'battle' ? 'sawtooth' : 'triangle',
+        f0: freq,
+        f1: freq * 0.99,
+        dur: mode === 'battle' ? 0.16 : 0.32,
+        vol: mode === 'battle' ? 0.065 : 0.055,
+        bus: this.musicGain
+      });
+    }, tempoMs);
+  }
+
+  _playTone({ type = 'triangle', f0 = 220, f1 = 110, dur = 0.15, vol = 0.2, bus = null }) {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f0, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(24, f1), now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.002, now + dur);
+      osc.connect(gain);
+      gain.connect(bus || this.sfxGain);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (_) {}
+  }
+
+  _playNoise({ dur = 0.18, vol = 0.18, filterFreq = 900 }) {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      }
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = filterFreq;
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.002, this.ctx.currentTime + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.sfxGain);
+      src.start();
+    } catch (_) {}
+  }
+
+  play(sfx) {
+    this.unlock();
+    switch (sfx) {
+      case 'ui':        this._playTone({ type: 'sine', f0: 520, f1: 680, dur: 0.06, vol: 0.12 }); break;
+      case 'footstep':  this._playNoise({ dur: 0.05, vol: 0.06, filterFreq: 540 }); break;
+      case 'jump':      this._playTone({ type: 'sine', f0: 190, f1: 420, dur: 0.14, vol: 0.16 }); break;
+      case 'dash':      this._playNoise({ dur: 0.14, vol: 0.18, filterFreq: 1450 }); break;
+      case 'attack':    this._playTone({ type: 'triangle', f0: 260 + comboStep * 45, f1: 62, dur: 0.12, vol: 0.22 }); break;
+      case 'hit':       this._playTone({ type: 'sawtooth', f0: 170, f1: 38, dur: 0.16, vol: 0.28 }); this._playNoise({ dur: 0.11, vol: 0.18, filterFreq: 650 }); break;
+      case 'block':     this._playTone({ type: 'sine', f0: 780, f1: 310, dur: 0.13, vol: 0.22 }); break;
+      case 'chakra':    this._playTone({ type: 'sine', f0: 210, f1: 560, dur: 0.22, vol: 0.14 }); break;
+      case 'skill':     this._playTone({ type: 'sawtooth', f0: 250, f1: 850, dur: 0.38, vol: 0.24 }); break;
+      case 'awaken':    this._playTone({ type: 'sawtooth', f0: 130, f1: 900, dur: 0.65, vol: 0.26 }); break;
+      case 'ultimate':  this._playTone({ type: 'square', f0: 120, f1: 660, dur: 0.85, vol: 0.26 }); break;
+      case 'explosion': this._playNoise({ dur: 0.45, vol: 0.34, filterFreq: 320 }); this._playTone({ type: 'sawtooth', f0: 110, f1: 28, dur: 0.42, vol: 0.3 }); break;
+      case 'victory':   this._playTone({ type: 'triangle', f0: 392, f1: 587.33, dur: 0.35, vol: 0.24 }); break;
+      case 'defeat':    this._playTone({ type: 'sawtooth', f0: 261.63, f1: 130.81, dur: 0.45, vol: 0.22 }); break;
+    }
+  }
+}
+
+const audio = new AudioSystem();
+
+// ==========================================
+// 3. ULTRA HD PROCEDURAL TEXTURES & SHADER
+// ==========================================
+let sharedMultiLayerToonRamp = null;
+function getMultiLayerToonRamp() {
+  if (sharedMultiLayerToonRamp) return sharedMultiLayerToonRamp;
+  const canvas = document.createElement('canvas');
+  canvas.width = 16;
+  canvas.height = 1;
+  const ctx = canvas.getContext('2d');
+  const ramp = [
+    '#666d85', '#6e758e', '#7a829c', '#98a0b8',
+    '#aeb6cc', '#b8c0d6', '#c2cae0', '#cdd5ea',
+    '#dce3f5', '#e4ebfc', '#ecf2ff', '#f3f7ff',
+    '#f8fbff', '#fcfdff', '#ffffff', '#ffffff'
+  ];
+  ramp.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(i, 0, 1, 1);
+  });
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  sharedMultiLayerToonRamp = tex;
+  return tex;
+}
+
+function generateProceduralNormalMap(size = 128, pattern = 'fabric', strength = 1.0) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let nx = 0, ny = 0;
+      if (pattern === 'fabric') {
+        nx = Math.sin(x * 0.65) * 0.28 * strength;
+        ny = Math.cos(y * 0.65) * 0.28 * strength;
+      } else if (pattern === 'hair') {
+        nx = Math.sin(x * 0.95 + Math.sin(y * 0.08) * 2.0) * 0.42 * strength;
+        ny = Math.cos(y * 0.12) * 0.12 * strength;
+      } else {
+        const n1 = Math.sin(x * 0.17 + y * 0.13) * Math.cos(x * 0.09 - y * 0.21);
+        const n2 = Math.sin(x * 0.43 - y * 0.37) * 0.5;
+        nx = (n1 + n2) * 0.38 * strength;
+        ny = (n1 - n2) * 0.38 * strength;
+      }
+      const idx = (y * size + x) * 4;
+      data[idx]     = Math.max(0, Math.min(255, Math.round((nx * 0.5 + 0.5) * 255)));
+      data[idx + 1] = Math.max(0, Math.min(255, Math.round((ny * 0.5 + 0.5) * 255)));
+      data[idx + 2] = 245;
+      data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(pattern === 'stone' || pattern === 'ground' ? 12 : 3, pattern === 'stone' || pattern === 'ground' ? 12 : 3);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function makeUltraAnimeMaterial(hexColor, options = {}) {
+  const {
+    emissive = 0x000000,
+    emissiveIntensity = 0.0,
+    roughness = 0.48,
+    metalness = 0.05,
+    normalMap = null,
+    normalScale = 0.35,
+    rimColor = 0x7dd3fc,
+    rimStrength = 0.32,
+    side = THREE.FrontSide
+  } = options;
+
+  const mat = new THREE.MeshToonMaterial({
+    color: hexColor,
+    gradientMap: getMultiLayerToonRamp(),
+    emissive,
+    emissiveIntensity,
+    normalMap: normalMap || null,
+    normalScale: normalMap ? new THREE.Vector2(normalScale, normalScale) : new THREE.Vector2(0, 0),
+    side
+  });
+
+  mat.userData.rimColor = new THREE.Color(rimColor);
+  mat.userData.rimStrength = rimStrength;
+  mat.userData.roughnessHint = roughness;
+  mat.userData.metalnessHint = metalness;
+
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uRimColor = { value: mat.userData.rimColor };
+    shader.uniforms.uRimStrength = { value: mat.userData.rimStrength };
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <common>',
+      `#include <common>
+      uniform vec3 uRimColor;
+      uniform float uRimStrength;`
+    );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <dithering_fragment>',
+      `float fresnelTerm = pow(1.0 - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0.0, 1.0), 3.1);
+      gl_FragColor.rgb += uRimColor * fresnelTerm * uRimStrength;
+      #include <dithering_fragment>`
+    );
+  };
+  return mat;
+}
+
+const sharedNormals = {
+  fabric: generateProceduralNormalMap(128, 'fabric', 0.9),
+  hair:   generateProceduralNormalMap(128, 'hair', 1.1),
+  stone:  generateProceduralNormalMap(128, 'stone', 1.0)
+};
+
+// ==========================================
+// 4. KARAKTER 3D (NARUTO & SASUKE)
+// ==========================================
+function createNinjaCharacter(type = 'naruto') {
+  const isNaruto = type === 'naruto';
+  const root = new THREE.Group();
+  const bodyPivot = new THREE.Group();
+  root.add(bodyPivot);
+
+  const skinMat = makeUltraAnimeMaterial(isNaruto ? 0xf6c49e : 0xf2bfa0, { rimColor: 0xffedd5, rimStrength: 0.24 });
+  const suitMat = makeUltraAnimeMaterial(isNaruto ? 0xf97316 : 0x1e293b, {
+    normalMap: sharedNormals.fabric, normalScale: 0.35,
+    rimColor: isNaruto ? 0xfdba74 : 0x818cf8, rimStrength: 0.3
+  });
+  const darkMat = makeUltraAnimeMaterial(0x111827, { rimColor: 0x94a3b8, rimStrength: 0.22 });
+  const hairMat = makeUltraAnimeMaterial(isNaruto ? 0xfacc15 : 0x0f172a, {
+    normalMap: sharedNormals.hair, normalScale: 0.45,
+    rimColor: isNaruto ? 0xfef08a : 0x6366f1, rimStrength: 0.38
+  });
+  const headbandMat = makeUltraAnimeMaterial(0x1d4ed8, { rimColor: 0x60a5fa, rimStrength: 0.32 });
+  const metalMat = makeUltraAnimeMaterial(0xe2e8f0, { rimColor: 0xffffff, rimStrength: 0.55 });
+
+  const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.22, 16), suitMat);
+  hips.position.y = 0.92;
+  hips.castShadow = true;
+  bodyPivot.add(hips);
+
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.23, 0.54, 18), suitMat);
+  torso.position.y = 1.24;
+  torso.castShadow = true;
+  bodyPivot.add(torso);
+
+  const jacketTrim = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.48, 0.36), isNaruto ? darkMat : makeUltraAnimeMaterial(0xf8fafc));
+  jacketTrim.position.set(0, 1.24, 0.02);
+  jacketTrim.scale.set(0.72, 0.92, 0.85);
+  bodyPivot.add(jacketTrim);
+
+  if (!isNaruto) {
+    const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.27, 0.16, 16), makeUltraAnimeMaterial(0x7c3aed));
+    sash.position.y = 1.02;
+    bodyPivot.add(sash);
+  }
+
+  const headGroup = new THREE.Group();
+  headGroup.position.y = 1.72;
+  bodyPivot.add(headGroup);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 18), skinMat);
+  head.scale.set(0.96, 1.04, 1.0);
+  head.castShadow = true;
+  headGroup.add(head);
+
+  const eyeMat = new THREE.MeshBasicMaterial({ color: isNaruto ? 0x0284c7 : 0xdc2626 });
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), eyeMat);
+  const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), eyeMat);
+  eyeL.position.set(-0.085, 0.02, 0.22);
+  eyeR.position.set(0.085, 0.02, 0.22);
+  headGroup.add(eyeL, eyeR);
+
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.256, 0.256, 0.09, 20), headbandMat);
+  band.position.y = 0.09;
+  headGroup.add(band);
+
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.075, 0.03), metalMat);
+  plate.position.set(0, 0.09, 0.25);
+  headGroup.add(plate);
+
+  for (let i = 0; i < (isNaruto ? 10 : 9); i++) {
+    const angle = (i / (isNaruto ? 10 : 9)) * Math.PI * 2;
+    const spike = new THREE.Mesh(new THREE.ConeGeometry(isNaruto ? 0.075 : 0.065, isNaruto ? 0.24 : 0.21, 8), hairMat);
+    spike.position.set(Math.cos(angle) * 0.15, 0.22 + (i % 2) * 0.04, Math.sin(angle) * 0.15);
+    spike.rotation.z = -Math.cos(angle) * 0.55;
+    spike.rotation.x = Math.sin(angle) * 0.55;
+    headGroup.add(spike);
+  }
+
+  function makeArm(side) {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.34, 1.44, 0);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.24, 6, 12), suitMat);
+    upper.position.y = -0.16;
+    upper.castShadow = true;
+    const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.22, 6, 12), isNaruto ? suitMat : skinMat);
+    lower.position.y = -0.4;
+    lower.castShadow = true;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), skinMat);
+    hand.position.y = -0.54;
+    pivot.add(upper, lower, hand);
+    bodyPivot.add(pivot);
+    return pivot;
+  }
+
+  function makeLeg(side) {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.14, 0.84, 0);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.28, 6, 12), suitMat);
+    upper.position.y = -0.18;
+    upper.castShadow = true;
+    const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.082, 0.28, 6, 12), suitMat);
+    lower.position.y = -0.46;
+    lower.castShadow = true;
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.24), darkMat);
+    boot.position.set(0, -0.68, 0.04);
+    boot.castShadow = true;
+    pivot.add(upper, lower, boot);
+    bodyPivot.add(pivot);
+    return pivot;
+  }
+
+  const leftArm = makeArm(-1);
+  const rightArm = makeArm(1);
+  const leftLeg = makeLeg(-1);
+  const rightLeg = makeLeg(1);
+
+  const jutsuOrb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.24, 18, 18),
+    new THREE.MeshBasicMaterial({
+      color: isNaruto ? 0x38bdf8 : 0xc084fc,
+      transparent: true,
+      opacity: 0.88
+    })
+  );
+  jutsuOrb.position.set(0.36, 1.05, 0.34);
+  jutsuOrb.visible = false;
+  bodyPivot.add(jutsuOrb);
+
+  return { root, bodyPivot, headGroup, leftArm, rightArm, leftLeg, rightLeg, jutsuOrb, type };
+}
+
+function createContactShadow(radius = 0.62) {
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x020617,
+    transparent: true,
+    opacity: 0.48,
+    depthWrite: false
+  });
+  const mesh = new THREE.Mesh(new THREE.CircleGeometry(radius, 24), mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = 0.02;
+  return mesh;
+}
+
+// ==========================================
+// 5. SKY DOME, GOD RAYS, ARENA & WEATHER
+// ==========================================
+function buildSkyAndGodRays() {
+  if (skyDomeMesh) scene.remove(skyDomeMesh);
+  volumetricGodRays.forEach(r => scene.remove(r));
+  volumetricGodRays = [];
+
+  const meta = MAP_META[currentMap] || MAP_META.leaf;
+  const skyGeo = new THREE.SphereGeometry(260, 32, 24);
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      topColor: { value: new THREE.Color(meta.skyTop) },
+      midColor: { value: new THREE.Color(meta.skyMid) },
+      horColor: { value: new THREE.Color(meta.skyHor) }
+    },
+    vertexShader: `
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 topColor;
+      uniform vec3 midColor;
+      uniform vec3 horColor;
+      varying vec3 vWorldPos;
+      void main() {
+        float h = clamp(normalize(vWorldPos).y * 1.35, 0.0, 1.0);
+        vec3 col = mix(horColor, midColor, smoothstep(0.0, 0.42, h));
+        col = mix(col, topColor, smoothstep(0.42, 1.0, h));
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  });
+  skyDomeMesh = new THREE.Mesh(skyGeo, skyMat);
+  scene.add(skyDomeMesh);
+
+  if (QUAL_PRESETS[quality].godRays) {
+    const rayGeo = new THREE.ConeGeometry(16, 75, 16, 1, true);
+    const rayMat = new THREE.MeshBasicMaterial({
+      color: MOOD_PRESETS[currentMood].sunCol,
+      transparent: true,
+      opacity: MOOD_PRESETS[currentMood].godRayOp,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    for (let i = 0; i < 4; i++) {
+      const ray = new THREE.Mesh(rayGeo, rayMat);
+      ray.position.set(-18 + i * 12, 28, -14 + (i % 2) * 10);
+      ray.rotation.z = -0.35;
+      ray.rotation.x = 0.18;
+      scene.add(ray);
+      volumetricGodRays.push(ray);
+    }
+  }
+}
+
+function buildArena(mapKey) {
+  if (arenaGroup) scene.remove(arenaGroup);
+  arenaGroup = new THREE.Group();
+  environmentObstacles = [];
+  swayingTrees = [];
+  swayingGrass = [];
+  floatingClouds = [];
+
+  const meta = MAP_META[mapKey] || MAP_META.leaf;
+  const qCfg = QUAL_PRESETS[quality] || QUAL_PRESETS.high;
+
+  const arenaFloor = new THREE.Mesh(
+    new THREE.CylinderGeometry(WORLD.arenaRadius, WORLD.arenaRadius + 1.2, 2.0, 48),
+    makeUltraAnimeMaterial(meta.stoneHex, { normalMap: sharedNormals.stone, normalScale: 0.4, rimColor: 0x94a3b8, rimStrength: 0.25 })
+  );
+  arenaFloor.position.y = -1.0;
+  arenaFloor.receiveShadow = true;
+  arenaGroup.add(arenaFloor);
+
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(WORLD.arenaRadius - 0.55, WORLD.arenaRadius, 48),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.03;
+  arenaGroup.add(ring);
+
+  const outerGeo = new THREE.PlaneGeometry(240, 240, 48, 48);
+  outerGeo.rotateX(-Math.PI / 2);
+  const pos = outerGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    pos.setY(i, getGroundHeightAt(x, z));
+  }
+  outerGeo.computeVertexNormals();
+  const outerGround = new THREE.Mesh(
+    outerGeo,
+    makeUltraAnimeMaterial(meta.groundHex, { normalMap: sharedNormals.stone, normalScale: 0.35, rimColor: 0x6ee7b7, rimStrength: 0.18 })
+  );
+  outerGround.receiveShadow = true;
+  arenaGroup.add(outerGround);
+
+  const trunkMat = makeUltraAnimeMaterial(0x5c3a21, { normalMap: sharedNormals.stone, normalScale: 0.3 });
+  const leafMat = makeUltraAnimeMaterial(mapKey === 'ruins' ? 0x9333ea : 0x22c55e, { rimColor: 0x86efac, rimStrength: 0.32 });
+  for (let i = 0; i < qCfg.treeCount; i++) {
+    const angle = (i / qCfg.treeCount) * Math.PI * 2;
+    const dist = WORLD.arenaRadius + 6 + (i % 4) * 7;
+    const tx = Math.cos(angle) * dist;
+    const tz = Math.sin(angle) * dist;
+    const ty = getGroundHeightAt(tx, tz);
+
+    const treeGroup = new THREE.Group();
+    treeGroup.position.set(tx, ty, tz);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.5, 4.2, 10), trunkMat);
+    trunk.position.y = 2.0;
+    trunk.castShadow = true;
+    const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3, 1), leafMat);
+    crown.position.y = 4.6;
+    crown.castShadow = true;
+    treeGroup.add(trunk, crown);
+    arenaGroup.add(treeGroup);
+    swayingTrees.push({ group: treeGroup, phase: i * 0.7 });
+  }
+
+  const grassMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide });
+  for (let i = 0; i < qCfg.grassCount; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 3 + Math.random() * (WORLD.arenaRadius - 4);
+    const gx = Math.cos(a) * r;
+    const gz = Math.sin(a) * r;
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.42, 4), grassMat);
+    blade.position.set(gx, 0.2, gz);
+    arenaGroup.add(blade);
+    swayingGrass.push({ mesh: blade, phase: i * 0.4 });
+  }
+
+  const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32 });
+  for (let i = 0; i < 8; i++) {
+    const cloud = new THREE.Mesh(new THREE.DodecahedronGeometry(6 + (i % 3) * 2.5, 1), cloudMat);
+    cloud.scale.set(2.2, 0.55, 1.3);
+    cloud.position.set(-60 + i * 22, 34 + (i % 3) * 6, -35 + (i % 2) * 45);
+    arenaGroup.add(cloud);
+    floatingClouds.push({ mesh: cloud, speed: 0.8 + (i % 3) * 0.35 });
+  }
+
+  scene.add(arenaGroup);
+  applyMoodAndWeather();
+}
+
+function applyMoodAndWeather() {
+  const meta = MAP_META[currentMap] || MAP_META.leaf;
+  const mood = MOOD_PRESETS[currentMood] || MOOD_PRESETS.day;
+  const qCfg = QUAL_PRESETS[quality] || QUAL_PRESETS.high;
+
+  if (scene) {
+    scene.fog = new THREE.FogExp2(meta.fogColor, meta.fogDensity);
+  }
+  if (renderer) {
+    renderer.toneMappingExposure = mood.exposure;
+    renderer.shadowMap.enabled = qCfg.shadows;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, qCfg.maxDpr));
+  }
+  if (sunLight) {
+    sunLight.color.setHex(mood.sunCol);
+    sunLight.intensity = mood.sunInt;
+    sunLight.castShadow = qCfg.shadows;
+    sunLight.shadow.mapSize.set(qCfg.shadowMapSize, qCfg.shadowMapSize);
+  }
+  if (hemiLight) {
+    hemiLight.color.setHex(mood.hemiSky);
+    hemiLight.groundColor.setHex(mood.hemiGround);
+  }
+  if (rimLight) {
+    rimLight.color.setHex(mood.rimCol);
+  }
+  buildSkyAndGodRays();
+  buildWeatherParticles();
+}
+
+function buildWeatherParticles() {
+  if (weatherParticles) {
+    scene.remove(weatherParticles);
+    weatherParticles = null;
+  }
+  const count = QUAL_PRESETS[quality]?.particleCount || 300;
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 64;
+    positions[i * 3 + 1] = Math.random() * 26;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 64;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const color = currentWeather === 'rain' ? 0x7dd3fc : currentWeather === 'ember' ? 0xf97316 : 0x86efac;
+  const mat = new THREE.PointsMaterial({
+    color,
+    size: currentWeather === 'rain' ? 0.16 : 0.24,
+    transparent: true,
+    opacity: 0.78
+  });
+  weatherParticles = new THREE.Points(geo, mat);
+  scene.add(weatherParticles);
+}
+
+// ==========================================
+// 6. COMBAT, SKILLS, AWAKENING & GAMEPLAY
+// ==========================================
+function showBanner(text, duration = 1200) {
+  const b = $('banner');
+  if (!b) return;
+  b.textContent = text;
+  b.classList.add('show');
+  clearTimeout(showBanner._t);
+  showBanner._t = setTimeout(() => b.classList.remove('show'), duration);
+}
+
+function addCombo(hits = 1) {
+  comboCount += hits;
+  comboTimer = 2.4;
+  const box = $('comboBox');
+  if (box) {
+    $('comboNum').textContent = `${comboCount} HIT`;
+    box.classList.add('show');
+  }
+}
+
+function triggerShake(intensity = 0.25, duration = 0.22) {
+  shakeIntensity = Math.max(shakeIntensity, intensity);
+  shakeTime = Math.max(shakeTime, duration);
+}
+
+function spawnShockwave(pos, color = 0x38bdf8, maxScale = 4.5) {
+  if (!scene) return;
+  const mesh = new THREE.Mesh(
+    new THREE.RingGeometry(0.2, 0.55, 28),
+    new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.copy(pos);
+  mesh.position.y += 0.08;
+  scene.add(mesh);
+  shockwaves.push({ mesh, scale: 0.3, maxScale, life: 0.38 });
+}
+
+function spawnProjectile(originPos, dirVec, color = 0x38bdf8, dmg = 14, speed = 17, scale = 0.42) {
+  if (!scene) return;
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(scale, 16, 16),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.92 })
+  );
+  mesh.position.copy(originPos);
+  mesh.position.y += 1.15;
+  scene.add(mesh);
+  projectiles.push({
+    mesh,
+    vel: dirVec.clone().normalize().multiplyScalar(speed),
+    dmg,
+    life: 1.8
+  });
+}
+
+function performAttack() {
+  if (!started || paused || roundEnded) return;
+  const now = performance.now();
+  if (now - lastActionLock < 180) return;
+  lastActionLock = now;
+
+  pAttackAnim = 1.0;
+  comboStep = (comboStep % 3) + 1;
+  audio.play('attack');
+
+  if (playerGroup && enemyGroup) {
+    const forward = new THREE.Vector3(Math.sin(playerGroup.rotation.y), 0, Math.cos(playerGroup.rotation.y));
+    const toEnemy = enemyGroup.position.clone().sub(playerGroup.position);
+    const dist = toEnemy.length();
+    if (dist < 2.95) {
+      const dmg = (isAwakened ? 13 : 8) + (comboStep === 3 ? 5 : 0);
+      ehp = Math.max(0, ehp - dmg);
+      chakra = Math.min(100, chakra + 7);
+      ult = Math.min(100, ult + 9);
+      awkMeter = Math.min(100, awkMeter + 8);
+      addCombo(1);
+      triggerShake(0.18, 0.14);
+      audio.play('hit');
+      spawnShockwave(enemyGroup.position, isAwakened ? 0xf97316 : 0xf43f5e, 2.4);
+      enemyGroup.position.addScaledVector(toEnemy.normalize(), 0.45);
+      if (dramaticFinishEnabled && comboStep === 3) hitStopTimer = 0.045;
+    } else {
+      spawnProjectile(playerGroup.position, forward, isAwakened ? 0xf97316 : 0x38bdf8, 6, 15, 0.22);
+    }
+  }
+  updateHud();
+}
+
+function performRasengan() {
+  if (!started || paused || roundEnded) return;
+  if (chakra < 25) {
+    showBanner('CHAKRA KURANG!', 850);
+    return;
+  }
+  chakra = Math.max(0, chakra - 25);
+  pAttackAnim = 1.0;
+  audio.play('skill');
+  showBanner(selectedChar === 'naruto' ? 'RASENGAN!' : 'CHIDORI ORB!', 1000);
+  if (playerGroup) {
+    const dir = new THREE.Vector3(Math.sin(playerGroup.rotation.y), 0, Math.cos(playerGroup.rotation.y));
+    spawnProjectile(playerGroup.position, dir, isAwakened ? 0xfbbf24 : (selectedChar === 'naruto' ? 0x38bdf8 : 0xc084fc), isAwakened ? 24 : 17, 19, 0.48);
+    spawnShockwave(playerGroup.position, selectedChar === 'naruto' ? 0x38bdf8 : 0xc084fc, 3.2);
+  }
+  updateHud();
+}
+
+function performUltimate() {
+  if (!started || paused || roundEnded) return;
+  if (ult < 100) {
+    showBanner(`ULTIMATE ${Math.floor(ult)}%`, 850);
+    return;
+  }
+  ult = 0;
+  pAttackAnim = 1.2;
+  audio.play('ultimate');
+  showBanner(selectedChar === 'naruto' ? 'RASENSHURIKEN!' : 'KIRIN STORM!', 1400);
+  triggerShake(0.45, 0.42);
+  if (dramaticFinishEnabled) hitStopTimer = 0.08;
+
+  if (playerGroup && enemyGroup) {
+    const dir = enemyGroup.position.clone().sub(playerGroup.position);
+    if (dir.lengthSq() < 0.001) dir.set(0, 0, 1);
+    dir.normalize();
+    spawnProjectile(playerGroup.position, dir, 0xfacc15, 34, 22, 0.85);
+    spawnShockwave(playerGroup.position, 0xfacc15, 6.5);
+  }
+  updateHud();
+}
+
+function toggleAwaken() {
+  if (!started || paused || roundEnded) return;
+  if (!isAwakened && awkMeter >= 100) {
+    isAwakened = true;
+    awkMeter = 0;
+    awkDuration = 12.0;
+    audio.play('awaken');
+    showBanner('AWAKENING ACTIVATED!', 1300);
+    triggerShake(0.35, 0.3);
+    if (playerAuraMesh) playerAuraMesh.visible = true;
+    if (playerGroup) spawnShockwave(playerGroup.position, 0xf97316, 5.5);
+  } else if (!isAwakened) {
+    showBanner(`AWAKEN ${Math.floor(awkMeter)}%`, 850);
+  }
+  updateHud();
+}
+
+function triggerJump() {
+  if (!started || paused || roundEnded) return;
+  if (pGrounded) {
+    pVelY = 11.2;
+    pGrounded = false;
+    audio.play('jump');
+  }
+}
+
+function triggerDash() {
+  if (!started || paused || roundEnded || !playerGroup) return;
+  if (chakra < 12) return;
+  chakra = Math.max(0, chakra - 12);
+  audio.play('dash');
+  const dir = new THREE.Vector3(Math.sin(playerGroup.rotation.y), 0, Math.cos(playerGroup.rotation.y));
+  playerGroup.position.addScaledVector(dir, 2.6);
+  const r = Math.hypot(playerGroup.position.x, playerGroup.position.z);
+  if (r > WORLD.arenaRadius - 0.6) {
+    const s = (WORLD.arenaRadius - 0.6) / r;
+    playerGroup.position.x *= s;
+    playerGroup.position.z *= s;
+  }
+  spawnShockwave(playerGroup.position, 0x7dd3fc, 2.2);
+  updateHud();
+}
+
+function updateHud() {
+  $('pNameLbl').textContent = selectedChar === 'naruto' ? 'NARUTO UZUMAKI' : 'SASUKE UCHIHA';
+  $('eNameLbl').textContent = selectedChar === 'naruto' ? 'SASUKE UCHIHA' : 'NARUTO UZUMAKI';
+  $('php').style.width = `${Math.max(0, Math.min(100, hp))}%`;
+  $('ehp').style.width = `${Math.max(0, Math.min(100, ehp))}%`;
+  $('pc').style.width = `${Math.max(0, Math.min(100, chakra))}%`;
+  $('ec').style.width = `${Math.max(0, Math.min(100, echakra))}%`;
+  $('pa').style.width = `${Math.max(0, Math.min(100, isAwakened ? (awkDuration / 12) * 100 : awkMeter))}%`;
+  $('pu').style.width = `${Math.max(0, Math.min(100, ult))}%`;
+
+  const awkBtn = $('awakenBtn');
+  awkBtn.classList.toggle('ready', !isAwakened && awkMeter >= 100);
+  awkBtn.classList.toggle('active-awk', isAwakened);
+  awkBtn.textContent = isAwakened ? 'AWAKENED' : (awkMeter >= 100 ? 'AWAKEN!' : `AWK ${Math.floor(awkMeter)}%`);
+
+  const ultBtn = $('ultimate');
+  ultBtn.classList.toggle('ready', ult >= 100);
+
+  $('pPanel').classList.toggle('awakened', isAwakened);
+  $('pstate').textContent = isAwakened ? 'AWAKENED' : (isBlocking ? 'GUARD' : (isCharging ? 'CHARGING' : 'READY'));
+  $('mapLabel').textContent = MAP_META[currentMap]?.name || currentMap.toUpperCase();
+
+  if (!roundEnded && (hp <= 0 || ehp <= 0)) {
+    roundEnded = true;
+    paused = true;
+    const won = ehp <= 0;
+    audio.play(won ? 'victory' : 'defeat');
+    $('ovtitle').textContent = won ? 'VICTORY!' : 'DEFEAT';
+    $('resume').style.display = 'none';
+    $('overlay').classList.add('show');
+  }
+}
+
+// ==========================================
+// 7. NAVIGATION & MENU SYSTEM
+// ==========================================
+const navStack = ['screen-main'];
+
+function showScreen(screenId, pushHistory = true) {
+  audio.play('ui');
+  document.querySelectorAll('.screen-layer').forEach(el => {
+    el.classList.toggle('active', el.id === screenId);
+  });
+  if (pushHistory) {
+    if (navStack[navStack.length - 1] !== screenId) {
+      navStack.push(screenId);
+    }
+  }
+}
+
+function goBack() {
+  audio.play('ui');
+  if (navStack.length > 1) {
+    navStack.pop();
+  }
+  const target = navStack[navStack.length - 1] || 'screen-main';
+  document.querySelectorAll('.screen-layer').forEach(el => {
+    el.classList.toggle('active', el.id === target);
+  });
+}
+
+function goHome() {
+  audio.play('ui');
+  navStack.length = 0;
+  navStack.push('screen-main');
+  document.querySelectorAll('.screen-layer').forEach(el => {
+    el.classList.toggle('active', el.id === 'screen-main');
+  });
+}
+
+function syncOptionButtons(containerId, attr, value) {
+  const box = $(containerId);
+  if (!box) return;
+  box.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset[attr] === value);
+  });
+}
+
+function setMap(mapKey) {
+  if (!MAP_META[mapKey]) return;
+  currentMap = mapKey;
+  syncOptionButtons('mapGroup', 'map', mapKey);
+  syncOptionButtons('ovMapGroup', 'map', mapKey);
+  if (scene) {
+    buildArena(mapKey);
+    rebuildCharacters();
+  }
+  updateHud();
+}
+
+function setQuality(qKey) {
+  if (!QUAL_PRESETS[qKey]) return;
+  quality = qKey;
+  syncOptionButtons('qualGroup', 'q', qKey);
+  syncOptionButtons('ovQualGroup', 'q', qKey);
+  if ($('graphicsInfo')) {
+    const cfg = QUAL_PRESETS[qKey];
+    $('graphicsInfo').textContent = `Preset ${qKey.toUpperCase()} • Max DPR ${cfg.maxDpr} • Shadow ${cfg.shadowMapSize}px • Partikel ${cfg.particleCount}`;
+  }
+  if (scene) applyMoodAndWeather();
+}
+
+function selectCharacter(charId) {
+  selectedChar = charId === 'sasuke' ? 'sasuke' : 'naruto';
+  $('charCardNaruto')?.classList.toggle('selected', selectedChar === 'naruto');
+  $('charCardSasuke')?.classList.toggle('selected', selectedChar === 'sasuke');
+  $('pickNarutoBtn')?.classList.toggle('active', selectedChar === 'naruto');
+  $('pickSasukeBtn')?.classList.toggle('active', selectedChar === 'sasuke');
+  if (scene) rebuildCharacters();
+  updateHud();
+}
+
+function rebuildCharacters() {
+  if (!scene) return;
+  if (playerGroup) scene.remove(playerGroup);
+  if (enemyGroup) scene.remove(enemyGroup);
+  if (playerContactShadow) scene.remove(playerContactShadow);
+  if (enemyContactShadow) scene.remove(enemyContactShadow);
+
+  const pType = selectedChar;
+  const eType = selectedChar === 'naruto' ? 'sasuke' : 'naruto';
+
+  playerRig = createNinjaCharacter(pType);
+  playerGroup = playerRig.root;
+  playerGroup.position.set(0, 0, 5.5);
+  playerGroup.rotation.y = Math.PI;
+  scene.add(playerGroup);
+
+  enemyRig = createNinjaCharacter(eType);
+  enemyGroup = enemyRig.root;
+  enemyGroup.position.set(0, 0, -5.5);
+  scene.add(enemyGroup);
+
+  playerContactShadow = createContactShadow(0.62);
+  enemyContactShadow = createContactShadow(0.62);
+  scene.add(playerContactShadow, enemyContactShadow);
+
+  const pAuraMat = new THREE.MeshBasicMaterial({
+    color: pType === 'naruto' ? 0xf97316 : 0xa855f7,
+    transparent: true,
+    opacity: 0.28,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  playerAuraMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 2.0, 20, 1, true), pAuraMat);
+  playerAuraMesh.position.y = 1.0;
+  playerAuraMesh.visible = isAwakened;
+  playerGroup.add(playerAuraMesh);
+
+  playerShieldMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1.15, 20, 16),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25, wireframe: true })
+  );
+  playerShieldMesh.position.y = 1.1;
+  playerShieldMesh.visible = false;
+  playerGroup.add(playerShieldMesh);
+}
+
+function resetBattleState() {
+  hp = 100; ehp = 100; chakra = 100; echakra = 100;
+  ult = 0; awkMeter = 0; isAwakened = false; awkDuration = 0;
+  enemyAwakened = false; enemyAwkTimer = 0;
+  comboCount = 0; comboTimer = 0; comboStep = 0;
+  isCharging = false; isBlocking = false; roundEnded = false;
+  pVelY = 0; pGrounded = true; eVelY = 0; eGrounded = true;
+  projectiles.forEach(p => scene?.remove(p.mesh));
+  projectiles = [];
+  shockwaves.forEach(s => scene?.remove(s.mesh));
+  shockwaves = [];
+  rebuildCharacters();
+  updateHud();
+}
+
+function startGameWithLoading() {
+  audio.unlock();
+  const loadScreen = $('loadingScreen');
+  const loadBar = $('loadBar');
+  const loadPct = $('loadPercent');
+  const loadStage = $('loadStage');
+  $('loadErrorBox').style.display = 'none';
+  $('retryLoadBtn').style.display = 'none';
+  loadScreen.classList.add('show');
+
+  const steps = [
+    [22, 'Memeriksa WebGL & konteks kamera 3D...'],
+    [54, 'Membangun arena 3D, pencahayaan & cuaca...'],
+    [82, 'Menyiapkan karakter shinobi & efek chakra...'],
+    [100, 'Siap bertarung!']
+  ];
+
+  let idx = 0;
+  const tick = () => {
+    if (idx < steps.length) {
+      const [pct, text] = steps[idx++];
+      loadBar.style.width = `${pct}%`;
+      loadPct.textContent = `${pct}%`;
+      loadStage.textContent = text;
+      setTimeout(tick, 130);
+    } else {
+      try {
+        if (!scene) initThreeScene();
+        resetBattleState();
+        started = true;
+        paused = false;
+        locked = autoLockDefault;
+        $('lock').textContent = locked ? 'LOCK: ON' : 'LOCK: OFF';
+        document.querySelectorAll('.screen-layer').forEach(el => el.classList.remove('active'));
+        $('overlay').classList.remove('show');
+        $('hud').style.display = 'block';
+        loadScreen.classList.remove('show');
+        audio.startBgm('battle');
+        showBanner('FIGHT!', 1000);
+      } catch (err) {
+        reportError('INIT BATTLE', err.message || 'Gagal memulai pertarungan.');
+      }
+    }
+  };
+  tick();
+}
+
+// ==========================================
+// 8. THREE.JS INITIALIZATION & MAIN LOOP
+// ==========================================
+function initThreeScene() {
+  const container = $('game');
+  if (!container) throw new Error('Container #game tidak ditemukan.');
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QUAL_PRESETS[quality].maxDpr));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = QUAL_PRESETS[quality].shadows;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = MOOD_PRESETS[currentMood].exposure;
+  container.innerHTML = '';
+  container.appendChild(renderer.domElement);
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.2, QUAL_PRESETS[quality].farDist);
+
+  hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x3b5249, 1.05);
+  scene.add(hemiLight);
+
+  sunLight = new THREE.DirectionalLight(0xfff8e7, 3.2);
+  sunLight.position.set(18, 28, 16);
+  sunLight.castShadow = true;
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 90;
+  const d = 28;
+  sunLight.shadow.camera.left = -d;
+  sunLight.shadow.camera.right = d;
+  sunLight.shadow.camera.top = d;
+  sunLight.shadow.camera.bottom = -d;
+  scene.add(sunLight);
+
+  rimLight = new THREE.DirectionalLight(0x7dd3fc, 1.2);
+  rimLight.position.set(-16, 12, -18);
+  scene.add(rimLight);
+
+  buildArena(currentMap);
+  rebuildCharacters();
+
+  window.addEventListener('resize', () => {
+    if (!renderer || !camera) return;
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+}
+
+function updateCharacterPose(rig, isMoving, speedRatio, attackAnim, timeSec, grounded) {
+  if (!rig) return;
+  const { bodyPivot, headGroup, leftArm, rightArm, leftLeg, rightLeg, jutsuOrb } = rig;
+  if (isMoving && grounded) {
+    const sw = Math.sin(timeSec * 12);
+    leftLeg.rotation.x = sw * 0.72 * speedRatio;
+    rightLeg.rotation.x = -sw * 0.72 * speedRatio;
+    leftArm.rotation.x = -0.58 * speedRatio + sw * 0.2;
+    rightArm.rotation.x = -0.58 * speedRatio - sw * 0.2;
+    bodyPivot.rotation.x = 0.24 * speedRatio;
+    bodyPivot.position.y = Math.abs(Math.cos(timeSec * 12)) * 0.06;
+  } else {
+    leftLeg.rotation.x *= 0.82;
+    rightLeg.rotation.x *= 0.82;
+    leftArm.rotation.x = -0.25 + Math.sin(timeSec * 3) * 0.06;
+    rightArm.rotation.x = -0.25 - Math.sin(timeSec * 3) * 0.06;
+    bodyPivot.rotation.x *= 0.85;
+    bodyPivot.position.y = Math.sin(timeSec * 2.5) * 0.025;
+  }
+
+  if (attackAnim > 0) {
+    rightArm.rotation.x = -1.65 * Math.sin(attackAnim * Math.PI);
+    bodyPivot.rotation.y = 0.35 * Math.sin(attackAnim * Math.PI);
+  } else {
+    bodyPivot.rotation.y *= 0.82;
+  }
+
+  if (jutsuOrb) {
+    jutsuOrb.visible = isCharging || attackAnim > 0.35;
+    if (jutsuOrb.visible) {
+      jutsuOrb.rotation.y += 0.25;
+      jutsuOrb.scale.setScalar(0.85 + Math.sin(timeSec * 18) * 0.18);
+    }
+  }
+  headGroup.rotation.y = Math.sin(timeSec * 1.8) * 0.06;
+}
+
+function updateAi(dt) {
+  if (!enemyGroup || !playerGroup || roundEnded) return;
+  const toPlayer = playerGroup.position.clone().sub(enemyGroup.position);
+  toPlayer.y = 0;
+  const dist = toPlayer.length();
+  const dir = dist > 0.001 ? toPlayer.clone().normalize() : new THREE.Vector3(0, 0, 1);
+
+  aiTimer -= dt;
+  if (aiTimer <= 0) {
+    const rate = aiDifficulty === 'hard' ? 0.55 : aiDifficulty === 'chill' ? 1.25 : 0.85;
+    aiTimer = rate + Math.random() * 0.5;
+    if (dist > 4.2) {
+      aiAction = 'chase';
+      aiMoveDir.copy(dir);
+    } else if (dist < 2.1) {
+      aiAction = Math.random() < 0.65 ? 'attack' : 'strafe';
+      const perp = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(Math.random() < 0.5 ? 1 : -1);
+      aiMoveDir.copy(perp);
+    } else {
+      aiAction = Math.random() < 0.5 ? 'chase' : 'skill';
+      aiMoveDir.copy(dir);
+    }
+  }
+
+  let moving = false;
+  if (aiAction === 'chase' || aiAction === 'strafe') {
+    const spd = (aiDifficulty === 'hard' ? 6.8 : aiDifficulty === 'chill' ? 4.2 : 5.5) * dt;
+    enemyGroup.position.addScaledVector(aiMoveDir, spd);
+    moving = true;
+  } else if (aiAction === 'attack' && dist < 2.7) {
+    eAttackAnim = 1.0;
+    aiAction = 'strafe';
+    if (!isBlocking) {
+      const dmg = aiDifficulty === 'hard' ? 9 : aiDifficulty === 'chill' ? 4 : 6.5;
+      hp = Math.max(0, hp - dmg);
+      audio.play('hit');
+      triggerShake(0.16, 0.14);
+      updateHud();
+    } else {
+      chakra = Math.min(100, chakra + 5);
+      audio.play('block');
+      showBanner('BLOCKED!', 650);
+      updateHud();
+    }
+  } else if (aiAction === 'skill' && echakra >= 25) {
+    echakra = Math.max(0, echakra - 25);
+    eAttackAnim = 1.0;
+    aiAction = 'strafe';
+    spawnProjectile(enemyGroup.position, dir, 0xc084fc, isBlocking ? 3 : 12, 15, 0.38);
+    audio.play('skill');
+    updateHud();
+  }
+
+  echakra = Math.min(100, echakra + 8 * dt);
+  enemyGroup.rotation.y = Math.atan2(dir.x, dir.z);
+
+  const r = Math.hypot(enemyGroup.position.x, enemyGroup.position.z);
+  if (r > WORLD.arenaRadius - 0.5) {
+    const s = (WORLD.arenaRadius - 0.5) / r;
+    enemyGroup.position.x *= s;
+    enemyGroup.position.z *= s;
+  }
+
+  eVelY -= WORLD.gravity * dt;
+  enemyGroup.position.y += eVelY * dt;
+  const gy = getGroundHeightAt(enemyGroup.position.x, enemyGroup.position.z);
+  if (enemyGroup.position.y <= gy) {
+    enemyGroup.position.y = gy;
+    eVelY = 0;
+    eGrounded = true;
+  }
+  if (enemyContactShadow) {
+    enemyContactShadow.position.set(enemyGroup.position.x, gy + 0.02, enemyGroup.position.z);
+  }
+  if (eAttackAnim > 0) eAttackAnim = Math.max(0, eAttackAnim - dt * 3.2);
+  updateCharacterPose(enemyRig, moving, 0.85, eAttackAnim, animTime, eGrounded);
+}
+
+function animateFrame(now) {
+  requestAnimationFrame(animateFrame);
+  const rawDt = Math.min(0.05, Math.max(0.001, (now - (animateFrame._last || now)) / 1000));
+  animateFrame._last = now;
+
+  frames++;
+  if (now - lastFpsTime >= 500) {
+    const fpsVal = Math.round((frames * 1000) / (now - lastFpsTime));
+    if ($('fps')) $('fps').textContent = `${fpsVal} FPS`;
+    frames = 0;
+    lastFpsTime = now;
+  }
+
+  if (paused) return;
+  if (hitStopTimer > 0) {
+    hitStopTimer = Math.max(0, hitStopTimer - rawDt);
+    renderer?.render(scene, camera);
+    return;
+  }
+
+  const dt = rawDt;
+  animTime += dt;
+
+  swayingTrees.forEach(t => {
+    t.group.rotation.z = Math.sin(animTime * 1.4 + t.phase) * 0.02;
+  });
+  swayingGrass.forEach(g => {
+    g.mesh.rotation.z = Math.sin(animTime * 3.2 + g.phase) * 0.18;
+  });
+  floatingClouds.forEach(c => {
+    c.mesh.position.x += c.speed * dt;
+    if (c.mesh.position.x > 95) c.mesh.position.x = -95;
+  });
+  if (weatherParticles) {
+    const pos = weatherParticles.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i);
+      let y = pos.getY(i);
+      let z = pos.getZ(i);
+      if (currentWeather === 'rain') {
+        y -= 24 * dt;
+        x -= 2.5 * dt;
+      } else if (currentWeather === 'ember') {
+        y += 4.5 * dt;
+        x += Math.sin(animTime * 3 + i) * 1.5 * dt;
+      } else {
+        y -= 2.2 * dt;
+        x += Math.cos(animTime * 2 + i) * 2.4 * dt;
+      }
+      if (y < 0) y = 24;
+      if (y > 25) y = 1;
+      if (x < -34) x = 34;
+      if (x > 34) x = -34;
+      pos.setXYZ(i, x, y, z);
+    }
+    pos.needsUpdate = true;
+  }
+
+  if (!started) {
+    if (playerRig) updateCharacterPose(playerRig, false, 0, 0, animTime, true);
+    if (enemyRig) updateCharacterPose(enemyRig, false, 0, 0, animTime + 1.2, true);
+    if (camera && scene && renderer) {
+      camera.position.set(Math.sin(animTime * 0.25) * 9.5, 3.8, Math.cos(animTime * 0.25) * 9.5);
+      camera.lookAt(0, 1.3, 0);
+      renderer.render(scene, camera);
+    }
+    return;
+  }
+
+  if (comboTimer > 0) {
+    comboTimer -= dt;
+    if (comboTimer <= 0) {
+      comboCount = 0;
+      $('comboBox')?.classList.remove('show');
+    }
+  }
+
+  if (isAwakened) {
+    awkDuration -= dt;
+    if (awkDuration <= 0) {
+      isAwakened = false;
+      awkDuration = 0;
+      if (playerAuraMesh) playerAuraMesh.visible = false;
+      showBanner('AWAKENING ENDED', 900);
+    }
+    updateHud();
+  }
+
+  let kx = 0, ky = 0;
+  if (keys['KeyA'] || keys['ArrowLeft']) kx -= 1;
+  if (keys['KeyD'] || keys['ArrowRight']) kx += 1;
+  if (keys['KeyW'] || keys['ArrowUp']) ky += 1;
+  if (keys['KeyS'] || keys['ArrowDown']) ky -= 1;
+
+  const ix = Math.abs(move.x) > Math.abs(kx) ? move.x : kx;
+  const iy = Math.abs(move.y) > Math.abs(ky) ? move.y : ky;
+  const mag = Math.min(1, Math.hypot(ix, iy));
+
+  if (isCharging) {
+    chakra = Math.min(100, chakra + 28 * dt);
+    ult = Math.min(100, ult + 12 * dt);
+    awkMeter = Math.min(100, awkMeter + 10 * dt);
+    if (Math.random() < 0.25) audio.play('chakra');
+    updateHud();
+  }
+
+  if (playerGroup) {
+    if (locked && enemyGroup) {
+      const dx = enemyGroup.position.x - playerGroup.position.x;
+      const dz = enemyGroup.position.z - playerGroup.position.z;
+      camYaw = Math.atan2(dx, dz);
+    }
+
+    const forward = new THREE.Vector3(Math.sin(camYaw), 0, Math.cos(camYaw));
+    const right = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
+    const wishDir = new THREE.Vector3().addScaledVector(right, ix).addScaledVector(forward, iy);
+    if (wishDir.lengthSq() > 0.001) wishDir.normalize();
+
+    const moveSpeed = (isAwakened ? 9.8 : 7.4) * mag;
+    if (mag > 0.05 && !isCharging) {
+      playerGroup.position.addScaledVector(wishDir, moveSpeed * dt);
+      const targetYaw = Math.atan2(wishDir.x, wishDir.z);
+      playerGroup.rotation.y = targetYaw;
+      pStepAccum += moveSpeed * dt;
+      if (pGrounded && pStepAccum > 2.3) {
+        pStepAccum = 0;
+        audio.play('footstep');
+      }
+    }
+
+    const r = Math.hypot(playerGroup.position.x, playerGroup.position.z);
+    if (r > WORLD.arenaRadius - 0.5) {
+      const s = (WORLD.arenaRadius - 0.5) / r;
+      playerGroup.position.x *= s;
+      playerGroup.position.z *= s;
+    }
+
+    pVelY -= WORLD.gravity * dt;
+    playerGroup.position.y += pVelY * dt;
+    const py = getGroundHeightAt(playerGroup.position.x, playerGroup.position.z);
+    if (playerGroup.position.y <= py) {
+      playerGroup.position.y = py;
+      pVelY = 0;
+      pGrounded = true;
+    }
+    if (playerContactShadow) {
+      playerContactShadow.position.set(playerGroup.position.x, py + 0.02, playerGroup.position.z);
+    }
+    if (playerShieldMesh) playerShieldMesh.visible = isBlocking;
+    if (playerAuraMesh) {
+      playerAuraMesh.visible = isAwakened;
+      if (isAwakened) playerAuraMesh.rotation.y += 4.5 * dt;
+    }
+    if (pAttackAnim > 0) pAttackAnim = Math.max(0, pAttackAnim - dt * 3.5);
+    updateCharacterPose(playerRig, mag > 0.05 && !isCharging, mag, pAttackAnim, animTime, pGrounded);
+  }
+
+  updateAi(dt);
+
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    p.life -= dt;
+    p.mesh.position.addScaledVector(p.vel, dt);
+    p.mesh.rotation.y += 12 * dt;
+
+    if (enemyGroup && p.vel.lengthSq() > 0) {
+      const hitDist = p.mesh.position.distanceTo(enemyGroup.position.clone().add(new THREE.Vector3(0, 1.1, 0)));
+      if (hitDist < 1.25 && p.mesh.position.distanceTo(playerGroup.position.clone().add(new THREE.Vector3(0, 1.1, 0))) > 1.0) {
+        ehp = Math.max(0, ehp - p.dmg);
+        ult = Math.min(100, ult + 10);
+        awkMeter = Math.min(100, awkMeter + 9);
+        addCombo(1);
+        audio.play('explosion');
+        triggerShake(0.28, 0.22);
+        spawnShockwave(p.mesh.position, 0xfacc15, 4.2);
+        scene.remove(p.mesh);
+        projectiles.splice(i, 1);
+        updateHud();
+        continue;
+      }
+    }
+    if (p.life <= 0) {
+      scene.remove(p.mesh);
+      projectiles.splice(i, 1);
+    }
+  }
+
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const s = shockwaves[i];
+    s.life -= dt;
+    s.scale += (s.maxScale - s.scale) * Math.min(1, dt * 11);
+    s.mesh.scale.setScalar(s.scale);
+    s.mesh.material.opacity = Math.max(0, (s.life / 0.38) * 0.85);
+    if (s.life <= 0) {
+      scene.remove(s.mesh);
+      shockwaves.splice(i, 1);
+    }
+  }
+
+  if (playerGroup && camera) {
+    const targetPos = playerGroup.position.clone().add(new THREE.Vector3(0, WORLD.camTargetHeight, 0));
+    const desiredCam = new THREE.Vector3(
+      targetPos.x - Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+      Math.max(0.85, targetPos.y + Math.sin(camPitch) * camDist + 0.55),
+      targetPos.z - Math.cos(camYaw) * Math.cos(camPitch) * camDist
+    );
+    smoothCamPos.lerp(desiredCam, Math.min(1, dt * 10));
+    smoothLookAt.lerp(targetPos, Math.min(1, dt * 14));
+    camera.position.copy(smoothCamPos);
+
+    if (shakeTime > 0) {
+      shakeTime = Math.max(0, shakeTime - dt);
+      camera.position.x += (Math.random() - 0.5) * shakeIntensity;
+      camera.position.y += (Math.random() - 0.5) * shakeIntensity;
+    }
+    camera.lookAt(smoothLookAt);
+  }
+
+  renderer?.render(scene, camera);
+}
+
+// ==========================================
+// 9. EVENT BINDINGS (DESKTOP + MOBILE TOUCH)
+// ==========================================
+function bindEvents() {
+  $('btnPlayGame')?.addEventListener('click', () => startGameWithLoading());
+  $('charPlayNow')?.addEventListener('click', () => startGameWithLoading());
+
+  $('btnNavChar')?.addEventListener('click', () => showScreen('screen-character'));
+  $('btnNavCollection')?.addEventListener('click', () => showScreen('screen-collection'));
+  $('btnNavMode')?.addEventListener('click', () => showScreen('screen-mode'));
+  $('btnNavSettings')?.addEventListener('click', () => showScreen('screen-settings'));
+  $('btnNavGraphics')?.addEventListener('click', () => showScreen('screen-graphics'));
+  $('btnNavSound')?.addEventListener('click', () => showScreen('screen-sound'));
+  $('btnNavAbout')?.addEventListener('click', () => showScreen('screen-about'));
+
+  $('openGraphicsFromSettings')?.addEventListener('click', () => showScreen('screen-graphics'));
+  $('openSoundFromSettings')?.addEventListener('click', () => showScreen('screen-sound'));
+
+  document.querySelectorAll('.btn-back').forEach(btn => btn.addEventListener('click', goBack));
+  document.querySelectorAll('.btn-home').forEach(btn => btn.addEventListener('click', goHome));
+
+  $('pickNarutoBtn')?.addEventListener('click', () => { audio.play('ui'); selectCharacter('naruto'); });
+  $('pickSasukeBtn')?.addEventListener('click', () => { audio.play('ui'); selectCharacter('sasuke'); });
+
+  document.querySelectorAll('#mapGroup .opt-btn, #ovMapGroup .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => { audio.play('ui'); setMap(btn.dataset.map); });
+  });
+  document.querySelectorAll('#qualGroup .opt-btn, #ovQualGroup .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => { audio.play('ui'); setQuality(btn.dataset.q); });
+  });
+  document.querySelectorAll('#moodGroup .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audio.play('ui');
+      currentMood = btn.dataset.mood;
+      syncOptionButtons('moodGroup', 'mood', currentMood);
+      if (scene) applyMoodAndWeather();
+    });
+  });
+  document.querySelectorAll('#weatherGroup .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audio.play('ui');
+      currentWeather = btn.dataset.weather;
+      syncOptionButtons('weatherGroup', 'weather', currentWeather);
+      if (scene) applyMoodAndWeather();
+    });
+  });
+  document.querySelectorAll('#modeDiffGroup .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audio.play('ui');
+      aiDifficulty = btn.dataset.ai;
+      syncOptionButtons('modeDiffGroup', 'ai', aiDifficulty);
+    });
+  });
+
+  $('toggleDramaticMenuBtn')?.addEventListener('click', (e) => {
+    audio.play('ui');
+    dramaticFinishEnabled = !dramaticFinishEnabled;
+    e.currentTarget.textContent = `CINEMATIC ULTRA: ${dramaticFinishEnabled ? 'ON' : 'OFF'}`;
+    e.currentTarget.classList.toggle('active', dramaticFinishEnabled);
+  });
+  $('toggleLockDefaultBtn')?.addEventListener('click', (e) => {
+    audio.play('ui');
+    autoLockDefault = !autoLockDefault;
+    e.currentTarget.textContent = `AUTO LOCK CAMERA: ${autoLockDefault ? 'ON' : 'OFF'}`;
+    e.currentTarget.classList.toggle('active', autoLockDefault);
+  });
+
+  const syncVolumesFromSliders = (sourcePrefix) => {
+    const m = parseFloat($(`${sourcePrefix}VolMaster`)?.value ?? audio.masterVol);
+    const mu = parseFloat($(`${sourcePrefix}VolMusic`)?.value ?? audio.musicVol);
+    const s = parseFloat($(`${sourcePrefix}VolSfx`)?.value ?? audio.sfxVol);
+    audio.setVolumes({ master: m, music: mu, sfx: s });
+    ['menu', ''].forEach(pref => {
+      if ($(`${pref}VolMaster`)) $(`${pref}VolMaster`).value = m;
+      if ($(`${pref}VolMusic`)) $(`${pref}VolMusic`).value = mu;
+      if ($(`${pref}VolSfx`)) $(`${pref}VolSfx`).value = s;
+    });
+  };
+  ['menuVolMaster', 'menuVolMusic', 'menuVolSfx'].forEach(id => {
+    $(id)?.addEventListener('input', () => syncVolumesFromSliders('menu'));
+  });
+  ['volMaster', 'volMusic', 'volSfx'].forEach(id => {
+    $(id)?.addEventListener('input', () => syncVolumesFromSliders(''));
+  });
+
+  const toggleMute = () => {
+    audio.setMuted(!audio.muted);
+    ['menuMuteBtn', 'muteBtn'].forEach(id => {
+      const el = $(id);
+      if (el) {
+        el.textContent = `AUDIO: ${audio.muted ? 'OFF' : 'ON'}`;
+        el.classList.toggle('active', !audio.muted);
+      }
+    });
+  };
+  $('menuMuteBtn')?.addEventListener('click', toggleMute);
+  $('muteBtn')?.addEventListener('click', toggleMute);
+
+  $('dramaticBtn')?.addEventListener('click', (e) => {
+    audio.play('ui');
+    dramaticFinishEnabled = !dramaticFinishEnabled;
+    e.currentTarget.textContent = `CINEMATIC ULTRA: ${dramaticFinishEnabled ? 'ON' : 'OFF'}`;
+    e.currentTarget.classList.toggle('active', dramaticFinishEnabled);
+  });
+
+  $('lock')?.addEventListener('click', () => {
+    audio.play('ui');
+    locked = !locked;
+    $('lock').textContent = locked ? 'LOCK: ON' : 'LOCK: OFF';
+  });
+
+  $('pause')?.addEventListener('click', () => {
+    if (!started) return;
+    audio.play('ui');
+    paused = true;
+    $('ovtitle').textContent = 'PAUSED';
+    $('resume').style.display = 'inline-flex';
+    $('overlay').classList.add('show');
+  });
+
+  $('resume')?.addEventListener('click', () => {
+    audio.play('ui');
+    paused = false;
+    $('overlay').classList.remove('show');
+  });
+
+  $('restartRound')?.addEventListener('click', () => {
+    audio.play('ui');
+    $('overlay').classList.remove('show');
+    paused = false;
+    resetBattleState();
+    showBanner('ROUND RESTART!', 900);
+  });
+
+  $('back')?.addEventListener('click', () => {
+    audio.play('ui');
+    started = false;
+    paused = false;
+    $('overlay').classList.remove('show');
+    $('hud').style.display = 'none';
+    audio.startBgm('menu');
+    goHome();
+  });
+
+  $('retryLoadBtn')?.addEventListener('click', () => startGameWithLoading());
+  $('skipToMenuBtn')?.addEventListener('click', () => {
+    $('loadingScreen').classList.remove('show');
+    goHome();
+  });
+
+  $('jump')?.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerJump(); });
+  $('dash')?.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerDash(); });
+  $('attack')?.addEventListener('pointerdown', (e) => { e.preventDefault(); performAttack(); });
+  $('rasengan')?.addEventListener('pointerdown', (e) => { e.preventDefault(); performRasengan(); });
+  $('awakenBtn')?.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleAwaken(); });
+  $('ultimate')?.addEventListener('pointerdown', (e) => { e.preventDefault(); performUltimate(); });
+
+  $('block')?.addEventListener('pointerdown', (e) => { e.preventDefault(); isBlocking = true; updateHud(); });
+  window.addEventListener('pointerup', () => {
+    if (isBlocking) { isBlocking = false; updateHud(); }
+    if (isCharging) { isCharging = false; updateHud(); }
+  });
+
+  $('chakra')?.addEventListener('pointerdown', (e) => { e.preventDefault(); isCharging = true; updateHud(); });
+
+  const stick = $('stick');
+  const knob = $('knob');
+  if (stick && knob) {
+    stick.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      stickPointerId = e.pointerId;
+      stick.setPointerCapture(e.pointerId);
+    });
+    stick.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== stickPointerId) return;
+      const rect = stick.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.36;
+      let dx = e.clientX - cx;
+      let dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      move.x = dx / maxR;
+      move.y = -dy / maxR;
+    });
+    const releaseStick = (e) => {
+      if (e.pointerId !== stickPointerId) return;
+      stickPointerId = null;
+      knob.style.transform = 'translate(-50%, -50%)';
+      move.x = 0;
+      move.y = 0;
+    };
+    stick.addEventListener('pointerup', releaseStick);
+    stick.addEventListener('pointercancel', releaseStick);
+  }
+
+  const gameLayer = $('game');
+  gameLayer?.addEventListener('pointerdown', (e) => {
+    if (!started || paused || locked) return;
+    lookPointerId = e.pointerId;
+    lastLookPos = { x: e.clientX, y: e.clientY };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== lookPointerId || paused || locked) return;
+    const dx = e.clientX - lastLookPos.x;
+    const dy = e.clientY - lastLookPos.y;
+    lastLookPos = { x: e.clientX, y: e.clientY };
+    camYaw -= dx * 0.0065;
+    camPitch = Math.max(0.05, Math.min(0.85, camPitch + dy * 0.005));
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (e.pointerId === lookPointerId) lookPointerId = null;
+  });
+
+  window.addEventListener('keydown', (e) => {
+    keys[e.code] = true;
+    if (e.code === 'KeyJ') performAttack();
+    if (e.code === 'KeyK' || e.code === 'Space') triggerJump();
+    if (e.code === 'KeyL') triggerDash();
+    if (e.code === 'KeyU') performRasengan();
+    if (e.code === 'KeyI') performUltimate();
+    if (e.code === 'KeyO') toggleAwaken();
+    if (e.code === 'KeyC') isCharging = true;
+    if (e.code === 'KeyB') { isBlocking = true; updateHud(); }
+    if (e.code === 'Escape' && started) {
+      paused = !paused;
+      $('overlay').classList.toggle('show', paused);
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+    if (e.code === 'KeyC') { isCharging = false; updateHud(); }
+    if (e.code === 'KeyB') { isBlocking = false; updateHud(); }
+  });
+}
+
+// ==========================================
+// BOOTSTRAP
+// ==========================================
+try {
+  bindEvents();
+  initThreeScene();
+  audio.startBgm('menu');
+  requestAnimationFrame(animateFrame);
+} catch (err) {
+  reportError('BOOTSTRAP', err.message || 'Gagal memuat aplikasi.');
+}
+</script>
+</body>
+</html>
